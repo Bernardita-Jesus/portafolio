@@ -330,9 +330,10 @@ h2 {
 }
 
 .proyecto-detalle .postales img {
-  aspect-ratio: auto;
-  object-fit: contain;
+  aspect-ratio: 3 / 2;      /* todas del mismo tamaño */
+  object-fit: cover;
   margin-bottom: 0;
+  border: 1px solid rgba(0, 31, 63, 0.25);
 }
 
 .creditos {
@@ -898,7 +899,10 @@ footer p {
 
 /* Botón de enlace (por ejemplo, al repositorio de un proyecto) */
 .boton-centro {
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
   margin: 48px 0 0;
 }
 
@@ -920,4 +924,156 @@ footer p {
 .boton:focus-visible {
   background: var(--ink);
   color: var(--bg);
+}
+
+/* Créditos al final de las fotos de un proyecto */
+.fotos-chicas + .creditos-final {
+  margin-top: 32px;
+}
+
+/* --- Grabaciones de sonido: lista de grabaciones e instrumentos usados --- */
+.grabaciones {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 48px;
+  max-width: 820px;
+  margin: 64px auto 0;
+  text-align: left;
+}
+
+.grabaciones-titulo {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  margin: 0 0 16px;
+}
+
+.grabaciones ol,
+.grabaciones ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grabaciones-lista li + li { margin-top: 12px; }
+
+/* cada grabación como un mensaje de voz */
+.nota-voz {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 12px;
+  border: 1.5px solid rgba(0, 31, 63, 0.18);
+  border-radius: 999px;
+  background: #f6f5f1;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.nota-voz:hover { border-color: rgba(0, 31, 63, 0.45); }
+.nota-voz.activa { border-color: var(--ink); background: #fff; }
+
+.nota-play {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: pointer;
+  position: relative;
+}
+
+.nota-play::before { /* triángulo de play */
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 12px;
+  border-style: solid;
+  border-width: 8px 0 8px 13px;
+  border-color: transparent transparent transparent var(--bg);
+}
+
+.nota-voz.sonando .nota-play::before { /* pausa: dos barras */
+  left: 14px;
+  top: 12px;
+  width: 4px;
+  height: 16px;
+  border: 0;
+  background: var(--bg);
+  box-shadow: 8px 0 0 var(--bg);
+}
+
+.nota-play:disabled { background: rgba(0, 31, 63, 0.3); cursor: default; }
+
+.nota-cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nota-nombre {
+  font-size: 14px;
+  color: var(--ink);
+  white-space: pre;
+}
+
+.nota-onda {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+}
+
+.nota-onda span {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background: rgba(0, 31, 63, 0.35);
+}
+
+.nota-onda span.oida { background: var(--ink); }
+.nota-voz.pendiente .nota-onda span { background: rgba(0, 31, 63, 0.18); }
+
+.nota-tiempo {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.grabaciones-instrumentos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.instrumento {
+  padding: 7px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+/* al elegir una grabación: se marcan las máquinas usadas y el resto se atenúa */
+.filtrando .instrumento { opacity: 0.3; }
+.filtrando .instrumento.usado { opacity: 1; background: var(--ink); color: var(--bg); }
+
+@media (max-width: 640px) {
+  .grabaciones { grid-template-columns: 1fr; gap: 32px; }
+}
+
+/* video de un proyecto (en lugar de la foto principal) */
+.proyecto-detalle .video-proyecto {
+  display: block;
+  width: 100%;
+  margin-bottom: 32px;
 }

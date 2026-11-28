@@ -32,10 +32,102 @@
 
       <p class="descripcion">Exploración del sonido a través de grabaciones de campo, registrando ambientes, objetos y sonidos del entorno. Estas grabaciones son posteriormente combinadas y transformadas en composiciones junto con exploraciones realizadas con sintetizadores, buscando generar nuevas relaciones entre sonidos registrados y sonidos sintetizados.</p>
 
-      <img src="../recursos/sintes-01.webp" alt="Grabaciones de sonido, sintetizadores conectados">
-      <img src="../recursos/sintes-02.webp" alt="Grabaciones de sonido, setup con interfaz de audio">
+      <video class="video-proyecto" src="../recursos/about-video.mp4" autoplay loop muted playsinline></video>
+
+      <!-- Grabaciones e instrumentos: al elegir una grabación se marcan las máquinas que usé en ella.
+           Los datos se editan en la lista GRABACIONES e INSTRUMENTOS del script al final de la página. -->
+      <section class="grabaciones" aria-label="Grabaciones">
+        <div class="grabaciones-lista">
+          <h2 class="grabaciones-titulo">Grabaciones</h2>
+          <ol id="lista-grabaciones"></ol>
+        </div>
+        <div class="grabaciones-instrumentos">
+          <h2 class="grabaciones-titulo">Sintetizadores y máquinas</h2>
+          <ul id="lista-instrumentos"></ul>
+        </div>
+      </section>
     </div>
   </main>
+
+  <script>
+    // ---------- Datos: editar aquí ----------
+    // archivo: ruta del audio en recursos/ (por ejemplo "../recursos/audio/grabacion-01.mp3"); vacío = aún no hay audio
+    // instrumentos: los nombres deben coincidir con los de INSTRUMENTOS
+    const INSTRUMENTOS = [
+      'Sintetizador 1',
+      'Sintetizador 2',
+      'Caja de ritmos',
+      'Grabadora de campo',
+      'Interfaz de audio',
+    ];
+    const GRABACIONES = [
+      { nombre: 'Grabación 1', archivo: '', instrumentos: ['Sintetizador 1', 'Grabadora de campo'] },
+      { nombre: 'Grabación 2', archivo: '', instrumentos: ['Sintetizador 2', 'Caja de ritmos'] },
+      { nombre: 'Grabación 3', archivo: '', instrumentos: ['Sintetizador 1', 'Sintetizador 2', 'Interfaz de audio'] },
+    ];
+
+    // ---------- Comportamiento ----------
+    // Cada grabación se ve como un mensaje de voz: botón de play, onda y duración.
+    // Sin archivo, la onda es solo decorativa y el botón queda desactivado.
+    (function () {
+      const listaG = document.getElementById('lista-grabaciones');
+      const listaI = document.getElementById('lista-instrumentos');
+      const BARRAS = 42;
+      const chips = new Map();
+      INSTRUMENTOS.forEach((nombre) => {
+        const li = document.createElement('li'); li.className = 'instrumento'; li.textContent = nombre;
+        listaI.appendChild(li); chips.set(nombre, li);
+      });
+      // onda decorativa estable a partir del nombre (siempre la misma para cada grabación)
+      const ondaDeNombre = (txt) => { let h = 0; for (const ch of txt) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        return Array.from({ length: BARRAS }, (_, i) => { h = (h * 1103515245 + 12345) >>> 0;
+          const r = (h >>> 16) / 65535; return 0.25 + 0.75 * Math.abs(Math.sin(i * 0.45 + r * 2)) * (0.55 + 0.45 * r); }); };
+      // onda real a partir del audio, cuando hay archivo
+      const ondaDeAudio = async (url) => { const buf = await (await fetch(url)).arrayBuffer();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)(); const a = await ctx.decodeAudioData(buf); const d = a.getChannelData(0);
+        const paso = Math.floor(d.length / BARRAS); const v = [];
+        for (let i = 0; i < BARRAS; i++) { let m = 0; for (let j = i * paso; j < (i + 1) * paso; j += 64) m = Math.max(m, Math.abs(d[j])); v.push(m); }
+        const max = Math.max(...v) || 1; return v.map((x) => 0.15 + 0.85 * x / max); };
+      const tiempo = (s) => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+      let actual = null, sonando = null;
+      const marcar = (item) => {
+        listaG.querySelectorAll('.nota-voz').forEach((n) => n.classList.toggle('activa', n === item.el));
+        actual = item; listaI.classList.add('filtrando');
+        chips.forEach((c, nombre) => c.classList.toggle('usado', item.g.instrumentos.includes(nombre)));
+      };
+      const desmarcar = () => { actual = null; listaI.classList.remove('filtrando');
+        listaG.querySelectorAll('.nota-voz').forEach((n) => n.classList.remove('activa')); chips.forEach((c) => c.classList.remove('usado')); };
+      GRABACIONES.forEach((g, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = '<div class="nota-voz"><button type="button" class="nota-play" aria-label="Reproducir"></button>' +
+          '<div class="nota-cuerpo"><span class="nota-nombre"></span><div class="nota-onda"></div></div><span class="nota-tiempo">0:00</span></div>';
+        const el = li.querySelector('.nota-voz'), play = li.querySelector('.nota-play'), onda = li.querySelector('.nota-onda'), t = li.querySelector('.nota-tiempo');
+        li.querySelector('.nota-nombre').textContent = String(i + 1).padStart(2, '0') + '  ' + g.nombre;
+        const dibujar = (vals) => { onda.innerHTML = ''; vals.forEach((v) => { const b = document.createElement('span'); b.style.height = Math.round(v * 100) + '%'; onda.appendChild(b); }); };
+        dibujar(ondaDeNombre(g.nombre));
+        const item = { g, el };
+        let audio = null;
+        if (g.archivo) {
+          audio = new Audio(g.archivo); audio.preload = 'metadata';
+          audio.addEventListener('loadedmetadata', () => { t.textContent = tiempo(audio.duration); });
+          audio.addEventListener('timeupdate', () => { const f = audio.currentTime / audio.duration;
+            onda.querySelectorAll('span').forEach((b, k) => b.classList.toggle('oida', k / BARRAS < f)); t.textContent = tiempo(audio.currentTime); });
+          audio.addEventListener('ended', () => { el.classList.remove('sonando'); t.textContent = tiempo(audio.duration); });
+          ondaDeAudio(g.archivo).then(dibujar).catch(() => {});
+          play.addEventListener('click', (e) => { e.stopPropagation();
+            if (sonando && sonando !== audio) { sonando.pause(); listaG.querySelectorAll('.nota-voz').forEach((n) => n.classList.remove('sonando')); }
+            if (audio.paused) { audio.play(); el.classList.add('sonando'); sonando = audio; marcar(item); } else { audio.pause(); el.classList.remove('sonando'); } });
+          // clic en la onda: salta a ese punto
+          onda.addEventListener('click', (e) => { const r = onda.getBoundingClientRect(); if (audio.duration) audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; });
+        } else {
+          play.disabled = true; play.title = 'Audio pendiente'; el.classList.add('pendiente');
+        }
+        // clic en la nota: marca (o desmarca) los instrumentos usados
+        el.addEventListener('click', () => { actual === item ? desmarcar() : marcar(item); });
+        listaG.appendChild(li);
+      });
+    })();
+  </script>
 
   <footer>
     <p>© 2026 Bernardita</p>
