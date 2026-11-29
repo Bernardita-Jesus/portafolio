@@ -32,38 +32,54 @@
 
       <p class="descripcion">Exploración del sonido a través de grabaciones de campo, registrando ambientes, objetos y sonidos del entorno. Estas grabaciones son posteriormente combinadas y transformadas en composiciones junto con exploraciones realizadas con sintetizadores, buscando generar nuevas relaciones entre sonidos registrados y sonidos sintetizados.</p>
 
-      <video class="video-proyecto" src="../recursos/about-video.mp4" autoplay loop muted playsinline></video>
-
-      <!-- Grabaciones e instrumentos: al elegir una grabación se marcan las máquinas que usé en ella.
-           Los datos se editan en la lista GRABACIONES e INSTRUMENTOS del script al final de la página. -->
+      <!-- Grabaciones a la izquierda e instrumentos 3D al lado: al elegir una grabación se atenúan los instrumentos que no usé en ella.
+           Los datos se editan en la lista GRABACIONES del script al final de la página. -->
       <section class="grabaciones" aria-label="Grabaciones">
         <div class="grabaciones-lista">
           <h2 class="grabaciones-titulo">Grabaciones</h2>
           <ol id="lista-grabaciones"></ol>
         </div>
-        <div class="grabaciones-instrumentos">
-          <h2 class="grabaciones-titulo">Sintetizadores y máquinas</h2>
-          <ul id="lista-instrumentos"></ul>
+        <div class="grabaciones-instrumentos" id="instrumentos-3d">
+          <!-- Instrumentos en 3D, estilo escáner de baja fidelidad (modelado 2010): volúmenes simples con las caras hechas de fotos.
+               Para agregar otro instrumento: copiar un <figure> completo, cambiar el .glb, el alt y el nombre. -->
+          <div class="modelos-3d instrumentos-3d">
+            <figure class="instrumento-3d" data-instrumento="Moog Subharmonicon">
+              <model-viewer src="../recursos/subharmonicon.glb" alt="Modelo 3D simple del sintetizador Moog Subharmonicon, con la foto del panel, el frente y los laterales de madera como caras"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="20deg 55deg 0.7m" camera-target="0m 0.04m 0m"
+                            max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
+                            environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+              <figcaption>Moog Subharmonicon</figcaption>
+            </figure>
+            <figure class="instrumento-3d" data-instrumento="Focusrite Scarlett 2i2">
+              <model-viewer src="../recursos/focusrite-scarlett-2i2.glb" alt="Modelo 3D simple de la interfaz de audio Focusrite Scarlett 2i2, con la foto del frente, la tapa y el costado como caras"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 60deg 0.42m" camera-target="0m 0.02m 0m"
+                            max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
+                            environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+              <figcaption>Focusrite Scarlett 2i2</figcaption>
+            </figure>
+            <figure class="instrumento-3d" data-instrumento="Zoom H4essential">
+              <model-viewer src="../recursos/zoom-h4essential.glb" alt="Modelo 3D simple de la grabadora Zoom H4essential, con la foto de su frente y los micrófonos como láminas recortadas"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 75deg 0.5m" camera-target="0m 0.085m 0m"
+                            max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
+                            environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+              <figcaption>Zoom H4essential</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
     </div>
   </main>
 
+  <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <script src="../visor-3d.js"></script>
   <script>
     // ---------- Datos: editar aquí ----------
     // archivo: ruta del audio en recursos/ (por ejemplo "../recursos/audio/grabacion-01.mp3"); vacío = aún no hay audio
-    // instrumentos: los nombres deben coincidir con los de INSTRUMENTOS
-    const INSTRUMENTOS = [
-      'Sintetizador 1',
-      'Sintetizador 2',
-      'Caja de ritmos',
-      'Grabadora de campo',
-      'Interfaz de audio',
-    ];
+    // instrumentos: los nombres deben coincidir con los de data-instrumento de cada modelo 3D
     const GRABACIONES = [
-      { nombre: 'Grabación 1', archivo: '', instrumentos: ['Sintetizador 1', 'Grabadora de campo'] },
-      { nombre: 'Grabación 2', archivo: '', instrumentos: ['Sintetizador 2', 'Caja de ritmos'] },
-      { nombre: 'Grabación 3', archivo: '', instrumentos: ['Sintetizador 1', 'Sintetizador 2', 'Interfaz de audio'] },
+      { nombre: 'Grabación 1', archivo: '', instrumentos: ['Moog Subharmonicon', 'Zoom H4essential'] },
+      { nombre: 'Grabación 2', archivo: '', instrumentos: ['Zoom H4essential'] },
+      { nombre: 'Grabación 3', archivo: '', instrumentos: ['Moog Subharmonicon', 'Focusrite Scarlett 2i2'] },
     ];
 
     // ---------- Comportamiento ----------
@@ -71,13 +87,10 @@
     // Sin archivo, la onda es solo decorativa y el botón queda desactivado.
     (function () {
       const listaG = document.getElementById('lista-grabaciones');
-      const listaI = document.getElementById('lista-instrumentos');
+      const listaI = document.getElementById('instrumentos-3d');
       const BARRAS = 42;
       const chips = new Map();
-      INSTRUMENTOS.forEach((nombre) => {
-        const li = document.createElement('li'); li.className = 'instrumento'; li.textContent = nombre;
-        listaI.appendChild(li); chips.set(nombre, li);
-      });
+      listaI.querySelectorAll('[data-instrumento]').forEach((f) => chips.set(f.dataset.instrumento, f));
       // onda decorativa estable a partir del nombre (siempre la misma para cada grabación)
       const ondaDeNombre = (txt) => { let h = 0; for (const ch of txt) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
         return Array.from({ length: BARRAS }, (_, i) => { h = (h * 1103515245 + 12345) >>> 0;
@@ -90,13 +103,22 @@
         const max = Math.max(...v) || 1; return v.map((x) => 0.15 + 0.85 * x / max); };
       const tiempo = (s) => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
       let actual = null, sonando = null;
+      // instrumento usado en la grabación elegida: gira más rápido y se ilumina; los demás se atenúan
+      const GIRO_NORMAL = '12deg', GIRO_RAPIDO = '90deg', LUZ_NORMAL = '2.6', LUZ_USADO = '4.2';
+      const destacar = (figura, si) => {
+        figura.classList.toggle('usado', si);
+        const visor = figura.querySelector('model-viewer');
+        visor.setAttribute('rotation-per-second', si ? GIRO_RAPIDO : GIRO_NORMAL);
+        visor.setAttribute('exposure', si ? LUZ_USADO : LUZ_NORMAL);
+        if (si) visor.autoRotate = true;   // aunque estuviera pausado con un clic
+      };
       const marcar = (item) => {
         listaG.querySelectorAll('.nota-voz').forEach((n) => n.classList.toggle('activa', n === item.el));
         actual = item; listaI.classList.add('filtrando');
-        chips.forEach((c, nombre) => c.classList.toggle('usado', item.g.instrumentos.includes(nombre)));
+        chips.forEach((c, nombre) => destacar(c, item.g.instrumentos.includes(nombre)));
       };
       const desmarcar = () => { actual = null; listaI.classList.remove('filtrando');
-        listaG.querySelectorAll('.nota-voz').forEach((n) => n.classList.remove('activa')); chips.forEach((c) => c.classList.remove('usado')); };
+        listaG.querySelectorAll('.nota-voz').forEach((n) => n.classList.remove('activa')); chips.forEach((c) => destacar(c, false)); };
       GRABACIONES.forEach((g, i) => {
         const li = document.createElement('li');
         li.innerHTML = '<div class="nota-voz"><button type="button" class="nota-play" aria-label="Reproducir"></button>' +
