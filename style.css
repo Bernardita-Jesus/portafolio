@@ -187,6 +187,11 @@ h2 {
   transition: opacity 0.2s ease;
 }
 
+/* Portadas claras (capturas de web): borde para que no se pierdan en el fondo */
+.proyecto-card--borde img {
+  border: 1px solid rgba(0, 31, 63, 0.12);
+}
+
 .proyecto-card--contain img {
   object-fit: contain;
   background: var(--accent-soft);
@@ -741,6 +746,26 @@ footer p {
   .fotos-chicas-columna { gap: 0; }
 }
 
+/* Ilustraciones escaneadas: sin recorte, misma altura en una fila */
+.ilustraciones {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.proyecto-detalle .ilustraciones img {
+  min-width: 0;
+  aspect-ratio: auto;
+  object-fit: contain;
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .ilustraciones { flex-direction: column; gap: 16px; }
+  .proyecto-detalle .ilustraciones img { flex: none !important; }
+}
+
 /* Marcador de contenido pendiente (se reemplaza por fotos, video, etc.) */
 .marcador {
   max-width: 820px;
@@ -1159,4 +1184,55 @@ footer p {
   display: block;
   width: 100%;
   margin-bottom: 32px;
+}
+
+/* --- Cajas y paneles Popusíntesis: módulos en 3D (altos y delgados) y la caja bote con sus revisiones --- */
+.subtitulo-3d {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 48px 0 16px;
+}
+
+.modelos-3d.paneles-3d {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px 8px;
+}
+
+.paneles-3d .panel-3d { margin: 0; }
+
+.paneles-3d model-viewer { aspect-ratio: 1 / 2; }
+
+.panel-3d figcaption {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: center;
+  margin-top: 6px;
+}
+
+.revisiones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.revisiones button {
+  padding: 6px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.revisiones button[aria-pressed="true"],
+.revisiones button:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+@media (max-width: 640px) {
+  .modelos-3d.paneles-3d { grid-template-columns: repeat(3, 1fr); gap: 12px 4px; }
 }
