@@ -184,7 +184,8 @@
           terminar: (el) => { if (el && el._parar) el._parar(); },
         },
       };
-      // Movimiento de la fresadora: vaga hacia puntos al azar; cada 2,5 a 5 s va sobre la tabla y la golpea.
+      // "Madera mecanizada": la tabla es la que se mueve por el espacio y la fresadora la persigue todo el tiempo.
+      // Cuando la alcanza le pega, y la tabla escapa rápido, lejos de la fresadora; después vuelve a su paso normal.
       // Choques: cada elemento es un círculo; si la fresadora se le encima, lo corre (propiedad CSS translate,
       // que no interfiere con otras animaciones) y el elemento vuelve de a poco a su lugar.
       const moverFresadora = (el) => {
@@ -193,58 +194,53 @@
         // la fresadora y la tabla son más grandes que la grabadora
         const gh = grabadora.offsetHeight || 200;
         const telefono = matchMedia('(max-width: 640px)').matches;
-        const rh = telefono ? Math.min(gh * 0.85, H * 0.4) : Math.min(gh * 1.0, H * 0.52), rw = rh / 1.05;
-        const bw = telefono ? W * 0.62 : Math.min(gh * 1.9, W * 0.5), bh = bw * 0.6;   // en el teléfono la tabla es más ancha en proporción
+        const rh = telefono ? Math.min(gh * 0.97, H * 0.46) : Math.min(gh * 1.0, H * 0.52), rw = rh / 1.05;
+        const bw = telefono ? W * 0.72 : Math.min(gh * 1.9, W * 0.5), bh = bw * 0.6;   // en el teléfono la tabla es más ancha en proporción
         Object.assign(fres.style, { width: rw + 'px', height: rh + 'px' });
         Object.assign(tabla.style, { width: bw + 'px', height: bh + 'px' });
-        // la tabla también se mueve: se desliza despacio hacia puntos al azar y empuja a las piezas por donde pasa
+        // la tabla se mueve sola hacia puntos al azar y empuja a las piezas por donde pasa
         const tablaC = { x: W / 2, y: H * 0.58 }; let tablaMeta = { ...tablaC };
         // elementos que se pueden empujar: los instrumentos y la tabla
         const cuerpos = [...chips.values()].map((n) => ({ n, dx: 0, dy: 0 }));   // piezas que se pueden empujar
         const centro = (c) => ({ x: c.n.offsetLeft + c.n.offsetWidth / 2 + c.dx, y: c.n.offsetTop + c.n.offsetHeight * 0.45 + c.dy, r: Math.min(c.n.offsetWidth, c.n.offsetHeight) * 0.42 });   // cada pieza es sólida, aunque esté atenuada
-        const nuevaMetaTabla = () => {   // prefiere lugares donde tape menos a las piezas
-          let mejor = null, holgura = -Infinity;
+        const escala = Math.max(0.6, Math.min(1, W / 700));   // velocidades más lentas en pantallas chicas
+        const VEL_TABLA = 75 * escala, VEL_HUIDA = 190 * escala, VEL_FRESADORA = 95 * escala;
+        let huyendo = 0;   // segundos que le quedan escapando después de un golpe
+        // nuevo destino de la tabla (siempre completa dentro del espacio): al huir, el punto más lejos de la fresadora
+        const nuevaMetaTabla = (huir) => {
+          let mejor = null, puntaje = -Infinity;
           for (let i = 0; i < 14; i++) {
-            const p = { x: bw / 2 + Math.random() * (W - bw), y: bh / 2 + Math.random() * (H - bh) };   // siempre completa dentro del espacio
-            const h = Math.min(...cuerpos.map((c) => { const k = centro(c); return Math.hypot(k.x - p.x, k.y - p.y) - k.r - bw * 0.36; }));
-            if (h > holgura) { holgura = h; mejor = p; }
+            const p = { x: bw / 2 + Math.random() * (W - bw), y: bh / 2 + Math.random() * (H - bh) };
+            const v = huir ? Math.hypot(p.x - (x + rw / 2), p.y - (y + rh / 2)) : Math.random();
+            if (v > puntaje) { puntaje = v; mejor = p; }
           }
           return mejor;
         };
-        tablaMeta = nuevaMetaTabla();
-        let x = Math.random() * (W - rw), y = Math.random() * (H - rh) * 0.5, vx = 0, vy = 0;
-        let modo = 'vagar', meta = null, proximoAtaque = performance.now() + 2500 + Math.random() * 2500, antes = performance.now(), raf = 0;
-        // nueva meta al azar, pero que no caiga encima de una pieza (prueba varios puntos y se queda con el más despejado)
-        const nuevaMeta = () => {
-          let mejor = null, holgura = -Infinity;
-          for (let i = 0; i < 14; i++) {
-            const p = { x: Math.random() * (W - rw), y: Math.random() * (H - rh) }, cx = p.x + rw / 2, cy = p.y + rh * 0.55;
-            const h = Math.min(...cuerpos.map((c) => { const k = centro(c); return Math.hypot(k.x - cx, k.y - cy) - k.r - rw * 0.44; }));
-            if (h > holgura) { holgura = h; mejor = p; }
-            if (h > 20) break;
-          }
-          return mejor;
-        };
+        let x = Math.random() * (W - rw), y = Math.random() * (H - rh) * 0.3, vx = 0, vy = 0;   // la fresadora parte lejos, arriba
+        tablaMeta = nuevaMetaTabla(false);
+        let modo = 'perseguir', proximoGolpe = 0, antes = performance.now(), raf = 0;
         let inclinacion = 0;
         const sobreTabla = () => ({ x: Math.max(0, Math.min(W - rw, tablaC.x - rw / 2)), y: Math.max(0, Math.min(H - rh, tablaC.y - rh * 0.85)) });
-        meta = quieto ? sobreTabla() : nuevaMeta();
         const visorFres = fres.querySelector('model-viewer');
         const golpear = () => {
-          modo = 'golpe'; vx = 0; vy = 0;   // llega, se detiene y golpea derecho (sin inercia ni giro)
+          modo = 'golpe'; vx = 0; vy = 0; visorFres.autoRotate = false;   // la alcanza, se detiene y golpea derecho (sin inercia ni giro)
           fres.firstElementChild.classList.remove('golpe'); void fres.offsetWidth; fres.firstElementChild.classList.add('golpe');
           setTimeout(() => {   // impacto: la tabla se sacude y los elementos cercanos se corren
             tabla.firstElementChild.classList.remove('golpeada'); void tabla.offsetWidth; tabla.firstElementChild.classList.add('golpeada');
             cuerpos.forEach((c) => { const k = centro(c), ddx = k.x - tablaC.x, ddy = k.y - tablaC.y, d = Math.hypot(ddx, ddy) || 1;
               if (d < 260) { const f = 14 * (1 - d / 260); c.dx += ddx / d * f; c.dy += ddy / d * f; } });
           }, 230);
-          setTimeout(() => { modo = 'vagar'; visorFres.autoRotate = true; meta = quieto ? sobreTabla() : nuevaMeta(); proximoAtaque = performance.now() + 2500 + Math.random() * 2500; }, 650);
+          setTimeout(() => { huyendo = 1.3; tablaMeta = nuevaMetaTabla(true); }, 300);   // la tabla escapa lejos de la fresadora
+          setTimeout(() => { modo = 'perseguir'; visorFres.autoRotate = true; proximoGolpe = performance.now() + 1200; }, 650);
         };
         const paso = (ahora) => {
           const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
-          // la tabla avanza despacio hacia su meta (se detiene mientras la golpean)
+          // la tabla se mueve sola (se detiene mientras la golpean; después de un golpe huye rápido un rato)
           if (modo !== 'golpe' && !quieto) {
+            huyendo = Math.max(0, huyendo - dt);
+            const vel = huyendo > 0 ? VEL_HUIDA : VEL_TABLA;
             const tx = tablaMeta.x - tablaC.x, ty = tablaMeta.y - tablaC.y, td = Math.hypot(tx, ty);
-            if (td < 6) tablaMeta = nuevaMetaTabla(); else { tablaC.x += tx / td * 45 * dt; tablaC.y += ty / td * 45 * dt; }
+            if (td < 6) tablaMeta = nuevaMetaTabla(false); else { const a = Math.min(td, vel * dt); tablaC.x += tx / td * a; tablaC.y += ty / td * a; }
           }
           tabla.style.transform = `translate(${tablaC.x - bw / 2}px, ${tablaC.y - bh / 2}px)`;
           const tablaCuerpo = { x: tablaC.x, y: tablaC.y, r: bw * 0.36 };
@@ -252,18 +248,17 @@
             const k = centro(c), ddx = k.x - tablaCuerpo.x, ddy = k.y - tablaCuerpo.y, d = Math.hypot(ddx, ddy) || 1, solapa = tablaCuerpo.r + k.r - d;
             if (solapa > 0) { c.dx += ddx / d * solapa * 0.12; c.dy += ddy / d * solapa * 0.12; }
           });
-          if (modo !== 'golpe') {
-            if (modo === 'vagar' && ahora > proximoAtaque) { modo = 'atacar'; meta = sobreTabla(); visorFres.autoRotate = false; }   // deja de girar sobre su eje para atacar
-            if (modo === 'atacar') meta = sobreTabla();   // la persigue, porque la tabla se mueve
-            const ex = meta.x - x, ey = meta.y - y, d = Math.hypot(ex, ey);
-            const vmax = modo === 'atacar' ? 260 : 110;
-            if (d < 8) { if (modo === 'atacar') golpear(); else meta = quieto ? sobreTabla() : nuevaMeta(); }
-            else { vx += (ex / d * vmax - vx) * Math.min(1, dt * 3); vy += (ey / d * vmax - vy) * Math.min(1, dt * 3); }
-            if (!quieto) { x += vx * dt; y += vy * dt; }
+          // la fresadora persigue a la tabla; si la alcanza (y ya pasó un momento desde el último golpe), le pega
+          if (modo === 'perseguir') {
+            const meta = sobreTabla(), ex = meta.x - x, ey = meta.y - y, d = Math.hypot(ex, ey);
+            if (d < 14 && ahora > proximoGolpe) golpear();
+            else if (d > 1) { vx += (ex / d * VEL_FRESADORA - vx) * Math.min(1, dt * 3); vy += (ey / d * VEL_FRESADORA - vy) * Math.min(1, dt * 3);
+              if (!quieto) { const paso = Math.hypot(vx, vy) * dt, f = paso > d ? d / paso : 1; x += vx * dt * f; y += vy * dt * f; }
+              else { x = meta.x; y = meta.y; } }
           }
           x = Math.max(0, Math.min(W - rw, x)); y = Math.max(0, Math.min(H - rh, y));   // siempre completa dentro del espacio
           // la fresadora se inclina apenas con la velocidad, de forma suave (sin voltearse)
-          const objetivo = modo === 'vagar' ? Math.max(-5, Math.min(5, vx / 40)) : 0;   // al atacar y golpear se endereza
+          const objetivo = modo === 'perseguir' ? Math.max(-5, Math.min(5, vx / 40)) : 0;   // al golpear se endereza
           inclinacion += (objetivo - inclinacion) * Math.min(1, dt * 4);
           fres.style.transform = `translate(${x}px, ${y}px) rotate(${inclinacion.toFixed(2)}deg)`;
           // choques con los demás elementos

@@ -12,7 +12,10 @@
       let radio = o.radius;
       // En el teléfono la cámara se acerca (el visor es angosto y el modelo se veía lejos)
       if (window.matchMedia('(max-width: 640px)').matches) {
-        const cerca = parseFloat(visor.dataset.cercaTelefono) || CERCA_TELEFONO; // se puede ajustar por modelo
+        // los instrumentos de grabaciones-de-sonido van en recuadros chicos de a dos: ahí la cámara se aleja un poco
+        // (más pequeños y sin cortarse); en el resto de los proyectos se acerca
+        const porDefecto = visor.closest('.instrumentos-3d') ? 1.05 : CERCA_TELEFONO;
+        const cerca = parseFloat(visor.dataset.cercaTelefono) || porDefecto; // se puede ajustar por modelo
         radio = o.radius * cerca;
         visor.cameraOrbit = `${o.theta}rad ${o.phi}rad ${radio}m`;
         visor.jumpCameraToGoal();
