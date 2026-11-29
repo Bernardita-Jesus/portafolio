@@ -2,9 +2,13 @@
 # En cada revisión: aparece la caja y los paneles bajan desde fuera del cuadro uno tras otro, en escalera, de izquierda
 # a derecha; quedan montados un rato, suben (también en escalera) hasta salir del cuadro, y la caja se estira o encoge
 # hasta las medidas exteriores de la revisión siguiente, que la reemplaza.
+# Desde rev-d la caja tiene postes en el piso, y ahí van atornilladas la fuente chufe y el bus chufebu: placas con
+# la foto como cara (estilo escáner 3D de baja fidelidad), recortadas de herramientas/fotos/chufe-chufebu.jpg.
 # Caja naranja y paneles celestes (colores de filamentos de Bambu Lab).
 # Uso (desde la raíz del portafolio):
 #   python3 herramientas/bote_linea_temporal.py <carpeta hardware de bote> <carpeta stl de popusintes-cajas-paneles> recursos/bote-linea-temporal.glb
+#   python3 herramientas/bote_linea_temporal.py <carpeta hardware de bote> <carpeta stl de popusintes-cajas-paneles> recursos/bote-final.glb final
+#       solo la última revisión, quieta, con los paneles montados (sin animación)
 # TRAMO tiene que coincidir con el del script de proyectos/cajas-y-paneles-popusintesis.html.
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +31,18 @@ ALTO_PANELES = 0.45               # cuánto suben los paneles (m): lo suficiente
 P30 = ['secu', 'relo', 'recta', 'rerelo']
 REVISIONES = [('a', P30 + ['envo', 'compa', 'suma']), ('b', P30), ('c', P30 + ['envo', 'compa']),
               ('d', P30 + ['envo', 'compa']), ('e', P30 + ['envo', 'compa'])]
+
+# fuente chufe y bus chufebu (medidas y postes de bote_caja.scad): placa [x, y] en mm, esquina en la caja de rev-d y
+# rev-e, alto de los postes, foto. La caja tiene pared de 2 mm, 132.8 mm de fondo exterior
+PARED = 2.0
+CHUFE_ESQUINA = (PARED + 1 + 4.6, 132.8 / 2 - 50.36)
+PLACAS = [
+    ('chufe', (50, 65), CHUFE_ESQUINA, 11, 'herramientas/fotos/chufe-pcb.jpg', [0.10, 0.03, 0.22, 1.0]),
+    ('chufebu', (100, 40), (CHUFE_ESQUINA[0] + 50 + 5, 132.8 / 2 - 20), 6, 'herramientas/fotos/chufebu-pcb.jpg', [0.01, 0.06, 0.25, 1.0]),
+]
+# convertidor DC-DC de chufe (YLPTEC URA2412YMD-20WR3): bloque negro con la foto de su etiqueta arriba, medido sobre la foto
+CONVERTIDOR = dict(x=(14, 35.5), y=(15.6, 50.7), alto=10.2, foto='herramientas/fotos/chufe-convertidor.jpg')
+CON_PLACAS = ('d', 'e')
 
 def suave(k):                     # aceleración y frenado
     return k * k * (3 - 2 * k)
@@ -66,6 +82,9 @@ class Linea(Glb):
 
 if __name__ == '__main__':
     hardware, carpeta_stl, salida = sys.argv[1:4]
+    final = sys.argv[4:5] == ['final']
+    if final:
+        REVISIONES = REVISIONES[-1:]
     g = Linea()
     total = TRAMO * len(REVISIONES)
     e = 0.001                     # para cambios instantáneos
@@ -132,4 +151,41 @@ if __name__ == '__main__':
                 clave_p(total, ALTO_PANELES, (0, 0, 0))
             g.canal(hijo, 'translation', tiempos, pos)
             g.canal(hijo, 'scale', tiempos, esc)
+    # chufe, su convertidor y chufebu: visibles solo en las revisiones con postes
+    mallas = {}
+    for nombre, (px, py), esquina, poste, foto, canto in PLACAS:
+        nodo = g.placa(nombre, py / 1000, px / 1000, 0.0016, foto, acostada=True, canto=canto)
+        mallas[nombre] = g.g['nodes'][nodo]['mesh']
+        g.g['scenes'][0]['nodes'].remove(nodo); g.g['nodes'].pop()
+    cx0, cy0 = CONVERTIDOR['x'], CONVERTIDOR['y']
+    nodo = g.placa('convertidor', (cy0[1] - cy0[0]) / 1000, (cx0[1] - cx0[0]) / 1000, CONVERTIDOR['alto'] / 1000,
+                   CONVERTIDOR['foto'], acostada=True, canto=[0.02, 0.02, 0.02, 1.0])
+    mallas['convertidor'] = g.g['nodes'][nodo]['mesh']
+    g.g['scenes'][0]['nodes'].remove(nodo); g.g['nodes'].pop()
+    for i, (r, _) in enumerate(REVISIONES):
+        if r not in CON_PLACAS:
+            continue
+        caja = leer_stl(f'{hardware}/bote-v-0-rev-{r}-fab/bote-v-0-rev-{r}.stl')
+        cx, cy = centrar(caja)
+        t0 = i * TRAMO
+        piezas = []
+        for nombre, (px, py), esquina, poste, foto, canto in PLACAS:
+            z = PARED + poste + 0.8                              # centro de la placa, sobre sus postes
+            centro = (esquina[0] + px / 2, esquina[1] + py / 2, z)
+            piezas.append((nombre, centro))
+            if nombre == 'chufe':
+                conv = (esquina[0] + sum(cx0) / 2, esquina[1] + sum(cy0) / 2, z + 0.8 + CONVERTIDOR['alto'] / 2)
+                piezas.append(('convertidor', conv))
+        for nombre, centro in piezas:
+            n = g.nodo(f'{nombre}-rev-{r}', mallas[nombre], traslacion=list(base.a_gltf(centro, (cx, cy, 0))))
+            g.g['scenes'][0]['nodes'].append(n)
+            tiempos, esc = [], []
+            if i > 0:
+                tiempos += [0, t0 - e]; esc += [(0, 0, 0), (0, 0, 0)]
+            tiempos += [t0, t0 + TRAMO - 2 * e, t0 + TRAMO - e]; esc += [(1, 1, 1), (1, 1, 1), (0, 0, 0)]
+            if i < len(REVISIONES) - 1:
+                tiempos.append(total); esc.append((0, 0, 0))
+            g.canal(n, 'scale', tiempos, esc)
+    if final:                     # quieta: cada pieza en su posición montada
+        g.g.pop('animations', None)
     g.guardar(salida)

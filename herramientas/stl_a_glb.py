@@ -5,6 +5,17 @@
 #       caja y panel juntos, de pie con el panel al frente: el panel se separa de la caja y vuelve a calzar (animación en el .glb)
 #   python3 herramientas/stl_a_glb.py panel <panel.stl> recursos/popusintes-<nombre>.glb
 #       solo el panel, de pie y quieto (cada panel irá con su PCB, que se agregará después)
+#   python3 herramientas/stl_a_glb.py panel-pcb <panel.stl> <foto-pcb.jpg> <largo mm> <ancho mm> recursos/popusintes-<nombre>.glb
+#       el panel con su PCB, que tiene la foto de la placa como cara (estilo escáner 3D de baja fidelidad). La foto va
+#       recortada y enderezada, con el lado largo horizontal y su borde izquierdo hacia arriba del panel. La PCB parte al
+#       lado del panel mostrando sus componentes, se desliza detrás de él (su posición montada) y vuelve a salir
+#   python3 herramientas/stl_a_glb.py panel-kicad <panel.stl> <placa.glb> <alto cuerpo mm> recursos/popusintes-<nombre>.glb
+#       el panel con la placa exportada desde KiCad con sus componentes, por ejemplo:
+#         kicad-cli pcb export glb --subst-models --include-silkscreen --include-soldermask --include-pads
+#           --include-tracks --user-origin <centro de la placa, ej. 42.5x80mm> -o placa.glb <placa>.kicad_pcb
+#       la placa va centrada detrás del panel con el header arriba (como en <modulo>_panel.scad) y con su cara de
+#       componentes a <alto cuerpo> del panel (el cuerpo de los jacks), así jacks y potenciómetros pasan por sus
+#       perforaciones. La placa se aleja del panel hacia atrás y vuelve a montarse (animación en el .glb)
 #   python3 herramientas/stl_a_glb.py simple <pieza.stl> recursos/pieza.glb
 #   python3 herramientas/stl_a_glb.py bote <bote.stl> recursos/bote-rev-x.glb <panel.stl> [<panel.stl> ...]
 #       caja bote amarilla con paneles atornillados sobre los rieles, de izquierda a derecha: bajan de a uno,
@@ -16,11 +27,15 @@ import json, struct, sys
 CORAL = [0.939, 0.102, 0.198, 1.0]
 CORAL_CAJA = [0.75, 0.08, 0.16, 1.0]     # la caja un poco más oscura, para que se distinga del panel
 AMARILLO = [0.98, 0.86, 0.04, 1.0]       # PLA amarillo de las fotos de bote
+NEGRO_PCB = [0.012, 0.012, 0.014, 1.0]   # bordes y cara de atrás de la PCB
 HOLGURA_BOTE = 2.2                       # pared de 2 mm + la mitad de los 0.4 mm de holgura del asiento
 
 def leer_stl(ruta):
     d = open(ruta, 'rb').read()
     n = struct.unpack('<I', d[80:84])[0]
+    if d[:5] == b'solid' and 84 + 50 * n != len(d):     # STL en texto (ASCII)
+        vs = [tuple(float(c) for c in l.split()[1:4]) for l in d.decode().splitlines() if l.strip().startswith('vertex')]
+        return [vs[i:i + 3] for i in range(0, len(vs), 3)]
     tris = []
     for i in range(n):
         v = struct.unpack_from('<12f', d, 84 + i * 50)
@@ -102,6 +117,53 @@ class Glb:
         anim['samplers'].append(dict(input=at, output=av, interpolation='LINEAR'))
         anim['channels'].append(dict(sampler=len(anim['samplers']) - 1, target=dict(node=nodo, path='translation')))
 
+    def placa(self, nombre, ancho, largo, grosor, foto, acostada=False, canto=NEGRO_PCB):
+        """PCB parada (m): caja de ancho x largo x grosor centrada en el origen; la cara +Z lleva la foto.
+        Acostada: la cara con foto mira hacia arriba, el largo va de izquierda a derecha (borde izquierdo de la foto
+        a la izquierda) y el ancho hacia el fondo (borde de arriba de la foto al fondo)."""
+        w, l, g = ancho / 2, largo / 2, grosor / 2
+        # cara con foto: arriba de la foto = derecha de la placa, izquierda de la foto = arriba de la placa
+        frente = [(-w, l, g), (w, l, g), (w, -l, g), (-w, -l, g)]
+        uv = [(0, 1), (0, 0), (1, 0), (1, 1)]
+        caras = [  # el resto, en negro: atrás y los cuatro cantos (vértices en orden antihorario visto desde afuera)
+            ([(w, l, -g), (-w, l, -g), (-w, -l, -g), (w, -l, -g)], (0, 0, -1)),
+            ([(-w, l, -g), (w, l, -g), (w, l, g), (-w, l, g)], (0, 1, 0)),
+            ([(-w, -l, g), (w, -l, g), (w, -l, -g), (-w, -l, -g)], (0, -1, 0)),
+            ([(w, l, g), (w, l, -g), (w, -l, -g), (w, -l, g)], (1, 0, 0)),
+            ([(-w, l, -g), (-w, l, g), (-w, -l, g), (-w, -l, -g)], (-1, 0, 0)),
+        ]
+        def prim(verts, normales, idx, material, uvs=None):
+            if acostada:   # giro (x, y, z) -> (-y, z, -x): la cara +Z queda hacia arriba
+                verts = [(-v[1], v[2], -v[0]) for v in verts]
+                normales = [(-v[1], v[2], -v[0]) for v in normales]
+            ap = self.accesor(self.vista(struct.pack('<%df' % (3 * len(verts)), *[c for v in verts for c in v]), 34962), 5126,
+                              len(verts), 'VEC3', [min(v[i] for v in verts) for i in range(3)], [max(v[i] for v in verts) for i in range(3)])
+            an = self.accesor(self.vista(struct.pack('<%df' % (3 * len(normales)), *[c for v in normales for c in v]), 34962), 5126, len(normales), 'VEC3')
+            ai = self.accesor(self.vista(struct.pack('<%dH' % len(idx), *idx), 34963), 5123, len(idx), 'SCALAR')
+            atr = dict(POSITION=ap, NORMAL=an)
+            if uvs:
+                atr['TEXCOORD_0'] = self.accesor(self.vista(struct.pack('<%df' % (2 * len(uvs)), *[c for v in uvs for c in v]), 34962), 5126, len(uvs), 'VEC2')
+            return dict(attributes=atr, indices=ai, material=material)
+        # material con la foto
+        self.g.setdefault('images', []).append(dict(bufferView=self.vista(open(foto, 'rb').read()), mimeType='image/jpeg'))
+        self.g.setdefault('samplers', []).append(dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071))
+        self.g.setdefault('textures', []).append(dict(sampler=len(self.g['samplers']) - 1, source=len(self.g['images']) - 1))
+        self.g['materials'].append(dict(name=nombre + '-foto', pbrMetallicRoughness=dict(
+            baseColorTexture=dict(index=len(self.g['textures']) - 1), metallicFactor=0.0, roughnessFactor=0.6)))
+        m_foto = len(self.g['materials']) - 1
+        self.g['materials'].append(dict(name=nombre + '-canto', pbrMetallicRoughness=dict(baseColorFactor=canto, metallicFactor=0.0, roughnessFactor=0.6)))
+        m_negro = len(self.g['materials']) - 1
+        primitivas = [prim(frente, [(0, 0, 1)] * 4, [0, 2, 1, 0, 3, 2], m_foto, uv)]
+        verts, normales, idx = [], [], []
+        for quad, n in caras:
+            b = len(verts); verts += quad; normales += [n] * 4; idx += [b, b + 2, b + 1, b, b + 3, b + 2]
+        primitivas.append(prim(verts, normales, idx, m_negro))
+        self.g['meshes'].append(dict(name=nombre, primitives=primitivas))
+        self.g['nodes'].append(dict(name=nombre, mesh=len(self.g['meshes']) - 1))
+        nodo = len(self.g['nodes']) - 1
+        self.g['scenes'][0]['nodes'].append(nodo)
+        return nodo
+
     def subir_y_bajar(self, nodo, alto, duracion=4.0):
         # quieto calzado, sube, queda arriba, baja y vuelve a calzar
         self.mover(nodo, [0, 0.3, 0.45, 0.7, 0.85, 1.0], [0, 0, alto, alto, 0, 0], duracion)
@@ -140,6 +202,74 @@ if __name__ == '__main__':
         px, py = centrar(panel)
         g.pieza('panel', panel, CORAL, (px, py, 0))
         g.guardar(sys.argv[3])
+    elif modo == 'panel-pcb':
+        DE_PIE = True
+        panel = leer_stl(sys.argv[2])
+        foto, largo, ancho = sys.argv[3], float(sys.argv[4]) / 1000, float(sys.argv[5]) / 1000
+        px, py = centrar(panel)
+        g.pieza('panel', panel, CORAL, (px, py, 0))
+        ancho_panel = max(p[0] for t in panel for p in t) / 1000
+        nodo = g.placa('pcb', ancho, largo, 0.0016, foto)
+        detras = -0.010                                    # la cara con componentes queda a 1 cm de la parte de atrás del panel
+        al_lado = ancho_panel / 2 + 0.008 + ancho / 2      # al lado del panel, separada 8 mm
+        g.g['nodes'][nodo]['translation'] = [al_lado, 0, detras]   # posición de reposo (también para encuadrar la cámara)
+        tiempos = [0, 1.5, 2.7, 4.5, 5.7, 6.5]
+        xs = [al_lado, al_lado, 0, 0, al_lado, al_lado]
+        claves_t, claves_v = [], []
+        for k in range(len(tiempos) - 1):                  # deslizamientos con aceleración y frenado
+            for j in range(12):
+                f = j / 12; f = f * f * (3 - 2 * f)
+                claves_t.append(tiempos[k] + (tiempos[k + 1] - tiempos[k]) * j / 12)
+                claves_v.append((xs[k] + (xs[k + 1] - xs[k]) * f, 0, detras))
+        claves_t.append(tiempos[-1]); claves_v.append((xs[-1], 0, detras))
+        at = g.accesor(g.vista(struct.pack('<%df' % len(claves_t), *claves_t)), 5126, len(claves_t), 'SCALAR', [0.0], [tiempos[-1]])
+        av = g.accesor(g.vista(struct.pack('<%df' % (3 * len(claves_v)), *[c for v in claves_v for c in v])), 5126, len(claves_v), 'VEC3')
+        g.g['animations'] = [dict(name='montaje-pcb', samplers=[dict(input=at, output=av, interpolation='LINEAR')],
+                                  channels=[dict(sampler=0, target=dict(node=nodo, path='translation'))])]
+        g.guardar(sys.argv[6])
+    elif modo == 'panel-kicad':
+        DE_PIE = True
+        panel = leer_stl(sys.argv[2])
+        d = open(sys.argv[3], 'rb').read()
+        largo_json = struct.unpack('<I', d[12:16])[0]
+        g.g = json.loads(d[20:20 + largo_json])
+        g.bin = bytearray(d[20 + largo_json + 8:20 + largo_json + 8 + struct.unpack('<I', d[20 + largo_json:24 + largo_json])[0]])
+        # máscara de soldadura negra, como las placas de popusintes (KiCad la exporta verde y semitransparente)
+        for m in g.g['materials']:
+            c = m.get('pbrMetallicRoughness', {}).get('baseColorFactor')
+            if c and [round(x, 2) for x in c] == [0.08, 0.2, 0.14, 0.83]:
+                m['pbrMetallicRoughness']['baseColorFactor'] = [0.012, 0.012, 0.014, 0.97]
+        escena = g.g['scenes'][g.g.get('scene', 0)]
+        raices = escena['nodes']
+        # placa: de KiCad (x, y hacia arriba = lado de componentes, z = y de KiCad hacia abajo) a panel parado:
+        # giro de 90° en X (componentes hacia el panel, header arriba); su cara de arriba queda a alto_cuerpo del panel
+        alto_cuerpo = float(sys.argv[4]) / 1000
+        cara = 0.0016                                            # cara de componentes en KiCad (y = grosor de la placa)
+        montada = -(cara + alto_cuerpo)
+        afuera = montada - 0.035                                 # 3,5 cm más atrás
+        g.g['nodes'].append(dict(name='placa', children=raices, rotation=[0.7071068, 0, 0, 0.7071068], translation=[0, 0, afuera]))
+        placa = len(g.g['nodes']) - 1
+        escena['nodes'] = [placa]
+        g.g['scene'] = g.g.get('scene', 0)
+        px, py = centrar(panel)
+        nodo_panel = g.pieza('panel', panel, CORAL, (px, py, 0))
+        g.g['scenes'][0]['nodes'] = escena['nodes'] if g.g['scene'] == 0 else g.g['scenes'][0]['nodes']
+        # animación: afuera, se acerca y se monta (jacks y ejes entran en sus perforaciones), queda, se vuelve a alejar
+        tiempos = [0, 1.2, 2.8, 5.0, 6.6, 7.2]
+        zs = [afuera, afuera, montada, montada, afuera, afuera]
+        ct, cv = [], []
+        for k in range(len(tiempos) - 1):
+            for j in range(12):
+                f = j / 12; f = f * f * (3 - 2 * f)
+                ct.append(tiempos[k] + (tiempos[k + 1] - tiempos[k]) * j / 12)
+                cv.append((0, 0, zs[k] + (zs[k + 1] - zs[k]) * f))
+        ct.append(tiempos[-1]); cv.append((0, 0, zs[-1]))
+        at = g.accesor(g.vista(struct.pack('<%df' % len(ct), *ct)), 5126, len(ct), 'SCALAR', [0.0], [tiempos[-1]])
+        av = g.accesor(g.vista(struct.pack('<%df' % (3 * len(cv)), *[c for v in cv for c in v])), 5126, len(cv), 'VEC3')
+        g.g['animations'] = [dict(name='montaje-placa', samplers=[dict(input=at, output=av, interpolation='LINEAR')],
+                                  channels=[dict(sampler=0, target=dict(node=placa, path='translation'))])]
+        g.g['asset'] = dict(version='2.0', generator='portafolio/herramientas/stl_a_glb.py (placa exportada desde KiCad)')
+        g.guardar(sys.argv[5])
     elif modo == 'bote':
         caja = leer_stl(sys.argv[2])
         cx, cy = centrar(caja)

@@ -32,6 +32,16 @@
 
       <p class="descripcion">Durante mi práctica en la microempresa Piruetas, desarrollé cajas y paneles para módulos de formato Eurorack, utilizando código y diseño paramétrico en OpenSCAD. Este trabajo forma parte del proyecto de tesis doctoral de Aarón Montoya, que busca popularizar la síntesis.</p>
 
+      <!-- bote final (rev-e) con los paneles montados y la fuente chufe y el bus chufebu adentro: se gira y se acerca.
+           Hecho con: python3 herramientas/bote_linea_temporal.py <hardware de bote> <stl de paneles> recursos/bote-final.glb final -->
+      <div class="modelos-3d modelo-unico">
+        <model-viewer src="../recursos/bote-final.glb" alt="Modelo 3D de la caja Eurorack bote, revisión e, con seis paneles Popusíntesis atornillados sobre los rieles y la fuente y el bus de poder en el piso"
+                      camera-controls disable-pan auto-rotate rotation-per-second="12deg" camera-orbit="-30deg 62deg auto"
+                      shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
+                      environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+      </div>
+      <p class="creditos ayuda-3d">Arrastra el modelo para girarlo, acércalo con la rueda o con dos dedos, y haz clic para pausarlo o reanudarlo.</p>
+
       <!-- Fotos: en pequeño, lado a lado -->
       <div class="fotos-chicas">
         <img src="../recursos/popusintes-4.webp" alt="Cajas y paneles Popusíntesis, panel individual">
@@ -39,7 +49,9 @@
       </div>
 
       <!-- Paneles de popusintes-cajas-paneles (exportados desde OpenSCAD con herramientas/stl_a_glb.py panel):
-           solo el panel, sin caja, porque cada uno va con su PCB (se agregará después).
+           solo el panel, sin caja, porque cada uno va con su PCB. Los que ya tienen PCB la muestran detrás del panel:
+           suma usa el panel y la placa de su repositorio (Bernardita-Jesus/suma, rev-b), con la placa exportada desde
+           KiCad con sus componentes (herramientas/stl_a_glb.py panel-kicad); se acerca y se monta en el panel.
            Para agregar otro: copiar un <figure> y cambiar el .glb -->
       <h2 class="subtitulo-3d">Paneles</h2>
       <p>Los paneles son de formato Eurorack 3U y los modelé con código en OpenSCAD. Todos parten de una misma forma base, un rectángulo con esquinas redondeadas cuyo ancho se define en hp, y comparten constantes y funciones para las perforaciones de perillas, jacks, botones y tornillos. Así, cada módulo solo define su propio layout: la ubicación de sus perforaciones, tomada de la versión digital del módulo. Cada panel lleva grabados su nombre y su versión, y se imprime en 3D en PLA.</p>
@@ -94,8 +106,8 @@
           <figcaption>secu</figcaption>
         </figure>
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-suma.glb" alt="Modelo 3D del panel del módulo suma"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+          <model-viewer src="../recursos/popusintes-suma.glb" alt="Modelo 3D del módulo suma: la placa con sus tres potenciómetros, cuatro jacks y el amplificador TL072 se acerca al panel, sus jacks y ejes entran en las perforaciones, y se vuelve a alejar"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
                         shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>suma</figcaption>
@@ -105,7 +117,8 @@
 
       <!-- Línea temporal de bote (repositorio Bernardita-Jesus/bote), hecha con herramientas/bote_linea_temporal.py: un solo
            .glb con las 5 revisiones. En cada una los paneles bajan en escalera, uno tras otro, quedan montados, suben hasta salir
-           del cuadro y la caja se estira o encoge hasta la revisión siguiente, que la reemplaza. No se gira ni se acerca (cámara fija, misma distancia
+           del cuadro y la caja se estira o encoge hasta la revisión siguiente, que la reemplaza.
+           Desde rev-d van atornilladas en el piso la fuente chufe y el bus chufebu, con fotos de las placas como cara. No se gira ni se acerca (cámara fija, misma distancia
            para comparar tamaños). El botón de la revisión que se ve queda marcado; un clic salta a esa revisión -->
       <h2 class="subtitulo-3d">Cajas</h2>
       <p>bote es una caja Eurorack imprimible en 3D, hecha en OpenSCAD con las constantes y módulos compartidos de las cajas y paneles Popusíntesis. Los paneles se atornillan con tornillos M3 a los rieles de arriba y abajo, y las paredes laterales tienen un agujero para pasar el bus de poder. La fui ajustando revisión a revisión: de 48 hp y 90 mm de profundidad útil a 40 hp y 60 mm, con postes en el piso para la fuente y el bus.</p>
