@@ -1148,9 +1148,10 @@ footer p {
 
 @media (max-width: 640px) {
   .grabaciones { grid-template-columns: 1fr; gap: 32px; }
-  .modelos-3d.instrumentos-3d { grid-template-columns: 1fr; }
+  .modelos-3d.instrumentos-3d { grid-template-columns: 1fr 1fr; gap: 8px 0; }   /* en el teléfono, filas de a dos */
   .grabaciones-instrumentos { margin-top: 0; }
-  .instrumentos-3d model-viewer { height: auto; aspect-ratio: 4 / 3; }
+  .instrumentos-3d model-viewer { height: auto; aspect-ratio: 1 / 1; }
+  .instrumento-3d figcaption { font-size: 12px; }
 }
 
 /* video de un proyecto (en lugar de la foto principal) */

@@ -192,7 +192,9 @@
         const fres = el.querySelector('.efecto-fresadora'), tabla = el.querySelector('.efecto-tabla');
         // la fresadora y la tabla son más grandes que la grabadora
         const gh = grabadora.offsetHeight || 200;
-        const rh = Math.min(gh * 1.0, H * 0.52), rw = rh / 1.05, bw = Math.min(gh * 1.9, W * 0.5), bh = bw * 0.6;
+        const telefono = matchMedia('(max-width: 640px)').matches;
+        const rh = Math.min(gh * 1.0, H * 0.52), rw = rh / 1.05;
+        const bw = telefono ? W * 0.8 : Math.min(gh * 1.9, W * 0.5), bh = bw * 0.6;   // en el teléfono la tabla ocupa casi todo el ancho
         Object.assign(fres.style, { width: rw + 'px', height: rh + 'px' });
         Object.assign(tabla.style, { width: bw + 'px', height: bh + 'px' });
         // la tabla también se mueve: se desliza despacio hacia puntos al azar y empuja a las piezas por donde pasa
