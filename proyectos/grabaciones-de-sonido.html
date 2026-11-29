@@ -193,8 +193,8 @@
         // la fresadora y la tabla son más grandes que la grabadora
         const gh = grabadora.offsetHeight || 200;
         const telefono = matchMedia('(max-width: 640px)').matches;
-        const rh = Math.min(gh * 1.0, H * 0.52), rw = rh / 1.05;
-        const bw = telefono ? W * 0.8 : Math.min(gh * 1.9, W * 0.5), bh = bw * 0.6;   // en el teléfono la tabla ocupa casi todo el ancho
+        const rh = telefono ? Math.min(gh * 0.85, H * 0.4) : Math.min(gh * 1.0, H * 0.52), rw = rh / 1.05;
+        const bw = telefono ? W * 0.62 : Math.min(gh * 1.9, W * 0.5), bh = bw * 0.6;   // en el teléfono la tabla es más ancha en proporción
         Object.assign(fres.style, { width: rw + 'px', height: rh + 'px' });
         Object.assign(tabla.style, { width: bw + 'px', height: bh + 'px' });
         // la tabla también se mueve: se desliza despacio hacia puntos al azar y empuja a las piezas por donde pasa
@@ -205,7 +205,7 @@
         const nuevaMetaTabla = () => {   // prefiere lugares donde tape menos a las piezas
           let mejor = null, holgura = -Infinity;
           for (let i = 0; i < 14; i++) {
-            const p = { x: bw * 0.4 + Math.random() * (W - bw * 0.8), y: bh * 0.4 + Math.random() * (H - bh * 0.8) };
+            const p = { x: bw / 2 + Math.random() * (W - bw), y: bh / 2 + Math.random() * (H - bh) };   // siempre completa dentro del espacio
             const h = Math.min(...cuerpos.map((c) => { const k = centro(c); return Math.hypot(k.x - p.x, k.y - p.y) - k.r - bw * 0.36; }));
             if (h > holgura) { holgura = h; mejor = p; }
           }
@@ -226,7 +226,7 @@
           return mejor;
         };
         let inclinacion = 0;
-        const sobreTabla = () => ({ x: tablaC.x - rw / 2, y: tablaC.y - rh * 0.85 });
+        const sobreTabla = () => ({ x: Math.max(0, Math.min(W - rw, tablaC.x - rw / 2)), y: Math.max(0, Math.min(H - rh, tablaC.y - rh * 0.85)) });
         meta = quieto ? sobreTabla() : nuevaMeta();
         const visorFres = fres.querySelector('model-viewer');
         const golpear = () => {
@@ -261,7 +261,7 @@
             else { vx += (ex / d * vmax - vx) * Math.min(1, dt * 3); vy += (ey / d * vmax - vy) * Math.min(1, dt * 3); }
             if (!quieto) { x += vx * dt; y += vy * dt; }
           }
-          x = Math.max(0, Math.min(W - rw, x)); y = Math.max(-rh * 0.2, Math.min(H - rh, y));
+          x = Math.max(0, Math.min(W - rw, x)); y = Math.max(0, Math.min(H - rh, y));   // siempre completa dentro del espacio
           // la fresadora se inclina apenas con la velocidad, de forma suave (sin voltearse)
           const objetivo = modo === 'vagar' ? Math.max(-5, Math.min(5, vx / 40)) : 0;   // al atacar y golpear se endereza
           inclinacion += (objetivo - inclinacion) * Math.min(1, dt * 4);
