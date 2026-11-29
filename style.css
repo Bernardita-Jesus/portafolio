@@ -1236,3 +1236,6 @@ footer p {
 @media (max-width: 640px) {
   .modelos-3d.paneles-3d { grid-template-columns: repeat(3, 1fr); gap: 12px 4px; }
 }
+
+/* Línea temporal de bote: el visor no se toca (cámara fija) y el botón de la revisión que se ve queda marcado */
+.bote-3d model-viewer { pointer-events: none; }

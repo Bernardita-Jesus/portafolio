@@ -3,6 +3,8 @@
 # Uso (desde la raíz del portafolio):
 #   python3 herramientas/stl_a_glb.py modulo <caja.stl> <panel.stl> recursos/popusintes-<nombre>.glb
 #       caja y panel juntos, de pie con el panel al frente: el panel se separa de la caja y vuelve a calzar (animación en el .glb)
+#   python3 herramientas/stl_a_glb.py panel <panel.stl> recursos/popusintes-<nombre>.glb
+#       solo el panel, de pie y quieto (cada panel irá con su PCB, que se agregará después)
 #   python3 herramientas/stl_a_glb.py simple <pieza.stl> recursos/pieza.glb
 #   python3 herramientas/stl_a_glb.py bote <bote.stl> recursos/bote-rev-x.glb <panel.stl> [<panel.stl> ...]
 #       caja bote amarilla con paneles atornillados sobre los rieles, de izquierda a derecha: bajan de a uno,
@@ -10,8 +12,9 @@
 # Los .stl salen de ./scripts/exportar-stl.sh en popusintes-cajas-paneles y de hardware/*-fab/ en bote.
 import json, struct, sys
 
-CORAL = [0.93, 0.33, 0.33, 1.0]          # PLA coral de las fotos
-CORAL_CAJA = [0.80, 0.25, 0.27, 1.0]     # la caja un poco más oscura, para que se distinga del panel
+# rosado #f85a7b (en lineal), tomado de la foto de un florero impreso en filamento rosado
+CORAL = [0.939, 0.102, 0.198, 1.0]
+CORAL_CAJA = [0.75, 0.08, 0.16, 1.0]     # la caja un poco más oscura, para que se distinga del panel
 AMARILLO = [0.98, 0.86, 0.04, 1.0]       # PLA amarillo de las fotos de bote
 HOLGURA_BOTE = 2.2                       # pared de 2 mm + la mitad de los 0.4 mm de holgura del asiento
 
@@ -131,6 +134,12 @@ if __name__ == '__main__':
         nodo = g.pieza('panel', panel, CORAL, (px, py, alto_caja))     # el panel se apoya sobre la caja
         g.subir_y_bajar(nodo, 0.03)    # 3 cm hacia afuera
         g.guardar(sys.argv[4])
+    elif modo == 'panel':
+        DE_PIE = True
+        panel = leer_stl(sys.argv[2])
+        px, py = centrar(panel)
+        g.pieza('panel', panel, CORAL, (px, py, 0))
+        g.guardar(sys.argv[3])
     elif modo == 'bote':
         caja = leer_stl(sys.argv[2])
         cx, cy = centrar(caja)

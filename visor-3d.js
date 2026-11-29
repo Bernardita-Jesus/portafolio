@@ -6,7 +6,7 @@
   const ESPERA = 4000;      // ms sin interacción antes de reanudar
   const MOVIMIENTO = 6;     // px: más que esto ya es arrastrar, no clic
   const CERCA_TELEFONO = 0.78; // en el teléfono, la cámara al 78 % de la distancia
-  document.querySelectorAll('.modelos-3d model-viewer').forEach((visor) => {
+  document.querySelectorAll('.modelos-3d model-viewer:not([data-fijo])').forEach((visor) => {
     visor.addEventListener('load', () => {
       const o = visor.getCameraOrbit();
       let radio = o.radius;

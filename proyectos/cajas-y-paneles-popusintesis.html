@@ -32,111 +32,97 @@
 
       <p class="descripcion">Durante mi práctica en la microempresa Piruetas, desarrollé cajas y paneles para módulos de formato Eurorack, utilizando código y diseño paramétrico en OpenSCAD. Este trabajo forma parte del proyecto de tesis doctoral de Aarón Montoya, que busca popularizar la síntesis.</p>
 
-      <img src="../recursos/popusintes-4.webp" alt="Cajas y paneles Popusíntesis, panel individual">
-      <img src="../recursos/popusintes-06.webp" alt="Cajas y paneles Popusíntesis, serie de paneles">
+      <!-- Fotos: en pequeño, lado a lado -->
+      <div class="fotos-chicas">
+        <img src="../recursos/popusintes-4.webp" alt="Cajas y paneles Popusíntesis, panel individual">
+        <img src="../recursos/popusintes-06.webp" alt="Cajas y paneles Popusíntesis, serie de paneles">
+      </div>
 
-      <!-- Módulos de popusintes-cajas-paneles (exportados desde OpenSCAD con herramientas/stl_a_glb.py):
-           cada panel se separa de su caja y vuelve a calzar. Para agregar otro: copiar un <figure> y cambiar el .glb -->
-      <h2 class="subtitulo-3d">Módulos</h2>
+      <!-- Paneles de popusintes-cajas-paneles (exportados desde OpenSCAD con herramientas/stl_a_glb.py panel):
+           solo el panel, sin caja, porque cada uno va con su PCB (se agregará después).
+           Para agregar otro: copiar un <figure> y cambiar el .glb -->
+      <h2 class="subtitulo-3d">Paneles</h2>
+      <p>Los paneles son de formato Eurorack 3U y los modelé con código en OpenSCAD. Todos parten de una misma forma base, un rectángulo con esquinas redondeadas cuyo ancho se define en hp, y comparten constantes y funciones para las perforaciones de perillas, jacks, botones y tornillos. Así, cada módulo solo define su propio layout: la ubicación de sus perforaciones, tomada de la versión digital del módulo. Cada panel lleva grabados su nombre y su versión, y se imprime en 3D en PLA.</p>
       <div class="modelos-3d paneles-3d">
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-ataconso.glb" alt="Modelo 3D del módulo ataconso: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
+          <model-viewer src="../recursos/popusintes-ataconso.glb" alt="Modelo 3D del panel del módulo ataconso"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+                        shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>ataconso</figcaption>
         </figure>
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-compa.glb" alt="Modelo 3D del módulo compa: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
+          <model-viewer src="../recursos/popusintes-compa.glb" alt="Modelo 3D del panel del módulo compa"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+                        shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>compa</figcaption>
         </figure>
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-envo.glb" alt="Modelo 3D del módulo envo: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
+          <model-viewer src="../recursos/popusintes-envo.glb" alt="Modelo 3D del panel del módulo envo"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+                        shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>envo</figcaption>
         </figure>
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-grilla.glb" alt="Modelo 3D del módulo grilla: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
-                        environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
-          <figcaption>grilla</figcaption>
-        </figure>
-        <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-noti.glb" alt="Modelo 3D del módulo noti: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
-                        environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
-          <figcaption>noti</figcaption>
-        </figure>
-        <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-pane.glb" alt="Modelo 3D del módulo pane: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
-                        environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
-          <figcaption>pane</figcaption>
-        </figure>
-        <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-recta.glb" alt="Modelo 3D del módulo recta: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
+          <model-viewer src="../recursos/popusintes-recta.glb" alt="Modelo 3D del panel del módulo recta"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+                        shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>recta</figcaption>
         </figure>
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-relo.glb" alt="Modelo 3D del módulo relo: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
+          <model-viewer src="../recursos/popusintes-relo.glb" alt="Modelo 3D del panel del módulo relo"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+                        shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>relo</figcaption>
         </figure>
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-rerelo.glb" alt="Modelo 3D del módulo rerelo: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
+          <model-viewer src="../recursos/popusintes-rerelo.glb" alt="Modelo 3D del panel del módulo rerelo"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+                        shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>rerelo</figcaption>
         </figure>
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-secu.glb" alt="Modelo 3D del módulo secu: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
+          <model-viewer src="../recursos/popusintes-secu.glb" alt="Modelo 3D del panel del módulo secu"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+                        shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>secu</figcaption>
         </figure>
         <figure class="panel-3d">
-          <model-viewer src="../recursos/popusintes-suma.glb" alt="Modelo 3D del módulo suma: su panel se separa de la caja y vuelve a calzar"
-                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate autoplay rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
-                        shadow-intensity="0.5" shadow-softness="0.6" exposure="1.1"
+          <model-viewer src="../recursos/popusintes-suma.glb" alt="Modelo 3D del panel del módulo suma"
+                        data-cerca-telefono="1" camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="14deg" camera-orbit="25deg 78deg auto"
+                        shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
                         environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
           <figcaption>suma</figcaption>
         </figure>
       </div>
       <p class="creditos ayuda-3d">Arrastra un módulo para girarlo y haz clic para pausarlo o reanudarlo.</p>
 
-      <!-- Caja bote (repositorio Bernardita-Jesus/bote), amarilla, con paneles Popusíntesis atornillados sobre los rieles:
-           bajan de a uno, quedan montados y vuelven a subir (animación en el .glb). Los botones cambian de revisión -->
-      <h2 class="subtitulo-3d">bote</h2>
+      <!-- Línea temporal de bote (repositorio Bernardita-Jesus/bote), hecha con herramientas/bote_linea_temporal.py: un solo
+           .glb con las 5 revisiones. En cada una los paneles bajan en escalera, uno tras otro, quedan montados, suben hasta salir
+           del cuadro y la caja se estira o encoge hasta la revisión siguiente, que la reemplaza. No se gira ni se acerca (cámara fija, misma distancia
+           para comparar tamaños). El botón de la revisión que se ve queda marcado; un clic salta a esa revisión -->
+      <h2 class="subtitulo-3d">Cajas</h2>
       <p>bote es una caja Eurorack imprimible en 3D, hecha en OpenSCAD con las constantes y módulos compartidos de las cajas y paneles Popusíntesis. Los paneles se atornillan con tornillos M3 a los rieles de arriba y abajo, y las paredes laterales tienen un agujero para pasar el bus de poder. La fui ajustando revisión a revisión: de 48 hp y 90 mm de profundidad útil a 40 hp y 60 mm, con postes en el piso para la fuente y el bus.</p>
       <div class="modelos-3d modelo-unico bote-3d">
-        <model-viewer id="visor-bote" src="../recursos/bote-rev-e.glb" alt="Modelo 3D de la caja Eurorack bote, revisión e, con los paneles de los módulos montándose sobre los rieles"
-                      camera-controls disable-pan auto-rotate autoplay rotation-per-second="12deg" camera-orbit="-30deg 62deg auto"
-                      shadow-intensity="0.55" shadow-softness="0.6" exposure="1.1"
-                      environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+        <model-viewer id="visor-bote" data-fijo src="../recursos/bote-linea-temporal.glb" autoplay
+                      alt="Modelo 3D de la caja Eurorack bote cambiando de revisión en revisión, de rev-a a rev-e: los paneles bajan uno tras otro en escalera, suben hasta perderse y la caja crece o se encoge"
+                      camera-orbit="-30deg 62deg 0.62m" camera-target="0m 0.035m 0m" field-of-view="30deg"
+                      shadow-intensity="0.4" shadow-softness="0.8" exposure="2"
+                      environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none"></model-viewer>
       </div>
-      <div class="revisiones" role="group" aria-label="Revisiones de bote">
-        <button type="button" data-rev="a" data-texto="rev-a · 48 hp · 90 mm de profundidad útil">rev-a</button>
-        <button type="button" data-rev="b" data-texto="rev-b · prueba de 30 hp · 80 mm">rev-b</button>
-        <button type="button" data-rev="c" data-texto="rev-c · 40 hp · agujero del bus en ambas paredes">rev-c</button>
-        <button type="button" data-rev="d" data-texto="rev-d · 60 mm · postes para la fuente y el bus">rev-d</button>
-        <button type="button" data-rev="e" data-texto="rev-e · agujeros del bus en trapecio, sin soportes" aria-pressed="true">rev-e</button>
+      <div class="revisiones linea-revisiones" role="group" aria-label="Revisiones de bote">
+        <button type="button" data-rev="a" aria-pressed="true">rev-a</button>
+        <button type="button" data-rev="b">rev-b</button>
+        <button type="button" data-rev="c">rev-c</button>
+        <button type="button" data-rev="d">rev-d</button>
+        <button type="button" data-rev="e">rev-e</button>
       </div>
-      <p class="creditos ayuda-3d" id="texto-revision">rev-e · agujeros del bus en trapecio, sin soportes</p>
 
       <div class="boton-centro">
         <a class="boton" href="https://github.com/Bernardita-Jesus/bote" target="_blank" rel="noopener">Repositorio de bote</a>
@@ -152,19 +138,30 @@
   <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
   <script src="../visor-3d.js"></script>
   <script>
-    // Revisiones de bote: cada botón carga su .glb en el mismo visor
+    // Línea temporal de bote: marca el botón de la revisión que se ve según el tiempo de la animación del .glb.
+    // Cada revisión dura TRAMO s, desde que aparece su caja (el mismo TRAMO de herramientas/bote_linea_temporal.py).
+    // Un clic en un botón salta al inicio de esa revisión.
     (function () {
+      const TRAMO = 10;
       const visor = document.getElementById('visor-bote');
-      const texto = document.getElementById('texto-revision');
-      document.querySelectorAll('.revisiones button').forEach((boton) => {
-        boton.addEventListener('click', () => {
-          document.querySelectorAll('.revisiones button').forEach((b) => b.removeAttribute('aria-pressed'));
-          boton.setAttribute('aria-pressed', 'true');
-          visor.src = '../recursos/bote-rev-' + boton.dataset.rev + '.glb';
-          visor.alt = 'Modelo 3D de la caja Eurorack bote, revisión ' + boton.dataset.rev + ', con los paneles de los módulos montándose sobre los rieles';
-          texto.textContent = boton.dataset.texto;
-        });
-      });
+      const botones = [...document.querySelectorAll('.linea-revisiones button')];
+      const total = TRAMO * botones.length;
+      let actual = -1;
+      const marcar = () => {
+        const t = (visor.currentTime || 0) % total;
+        const i = Math.floor(t / TRAMO);
+        if (i !== actual) {
+          actual = i;
+          botones.forEach((b) => b.removeAttribute('aria-pressed'));
+          botones[i].setAttribute('aria-pressed', 'true');
+        }
+        requestAnimationFrame(marcar);
+      };
+      botones.forEach((boton, i) => boton.addEventListener('click', () => {
+        visor.currentTime = i * TRAMO;
+        visor.play();
+      }));
+      requestAnimationFrame(marcar);
     })();
   </script>
 
