@@ -36,8 +36,10 @@
            Los datos se editan en la lista GRABACIONES del script al final de la página. -->
       <section class="grabaciones" aria-label="Grabaciones">
         <div class="grabaciones-lista">
-          <h2 class="grabaciones-titulo">Grabaciones</h2>
-          <ol id="lista-grabaciones"></ol>
+          <h2 class="grabaciones-titulo">Composiciones</h2>
+          <ol id="lista-composiciones"></ol>
+          <h2 class="grabaciones-titulo">Grabaciones de campo</h2>
+          <ol id="lista-campo"></ol>
         </div>
         <div class="grabaciones-instrumentos" id="instrumentos-3d">
           <!-- Instrumentos en 3D, estilo escáner de baja fidelidad (modelado 2010): volúmenes simples con las caras hechas de fotos.
@@ -45,24 +47,45 @@
           <div class="modelos-3d instrumentos-3d">
             <figure class="instrumento-3d" data-instrumento="Moog Subharmonicon">
               <model-viewer src="../recursos/subharmonicon.glb" alt="Modelo 3D simple del sintetizador Moog Subharmonicon, con la foto del panel, el frente y los laterales de madera como caras"
-                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="20deg 55deg 0.7m" camera-target="0m 0.04m 0m"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="20deg 55deg auto"
                             max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
                             environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
               <figcaption>Moog Subharmonicon</figcaption>
             </figure>
+            <figure class="instrumento-3d" data-instrumento="littleBits Korg Synth Kit">
+              <model-viewer src="../recursos/littlebits-korg-synth-kit.glb" alt="Modelo 3D simple de la caja abierta del littleBits Korg Synth Kit: la bandeja con los módulos y la tapa levantada, hechas con fotos"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 60deg auto"
+                            max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
+                            environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+              <figcaption>littleBits Korg Synth Kit</figcaption>
+            </figure>
+            <figure class="instrumento-3d" data-instrumento="Zoom H4essential">
+              <model-viewer src="../recursos/zoom-h4essential.glb" alt="Modelo 3D simple de la grabadora Zoom H4essential, con la foto de su frente y la silueta de los micrófonos extruida hacia atrás"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 75deg 130%"
+                            max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
+                            environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+              <figcaption>Zoom H4essential</figcaption>
+            </figure>
             <figure class="instrumento-3d" data-instrumento="Focusrite Scarlett 2i2">
               <model-viewer src="../recursos/focusrite-scarlett-2i2.glb" alt="Modelo 3D simple de la interfaz de audio Focusrite Scarlett 2i2, con la foto del frente, la tapa y el costado como caras"
-                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 60deg 0.42m" camera-target="0m 0.02m 0m"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 60deg 118%"
                             max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
                             environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
               <figcaption>Focusrite Scarlett 2i2</figcaption>
             </figure>
-            <figure class="instrumento-3d" data-instrumento="Zoom H4essential">
-              <model-viewer src="../recursos/zoom-h4essential.glb" alt="Modelo 3D simple de la grabadora Zoom H4essential, con la foto de su frente y los micrófonos como láminas recortadas"
-                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 75deg 0.5m" camera-target="0m 0.085m 0m"
+            <figure class="instrumento-3d" data-instrumento="Roland Mobile Cube">
+              <model-viewer src="../recursos/roland-mobile-cube.glb" alt="Modelo 3D simple del amplificador Roland Mobile Cube, con las fotos de la rejilla, el panel de perillas y el costado como caras, y la correa extruida"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 70deg auto"
                             max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
                             environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
-              <figcaption>Zoom H4essential</figcaption>
+              <figcaption>Roland Mobile Cube</figcaption>
+            </figure>
+            <figure class="instrumento-3d" data-instrumento="PreSonus TubePre V2">
+              <model-viewer src="../recursos/presonus-tubepre-v2.glb" alt="Modelo 3D simple del preamplificador PreSonus TubePre V2, con las fotos del frente con el VU, la tapa y el costado como caras"
+                            camera-controls disable-pan disable-zoom auto-rotate rotation-per-second="12deg" camera-orbit="25deg 65deg auto"
+                            max-camera-orbit="auto auto 1m" shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6"
+                            environment-image="../recursos/luz-estudio-caja.png" tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+              <figcaption>PreSonus TubePre V2</figcaption>
             </figure>
           </div>
         </div>
@@ -74,19 +97,25 @@
   <script src="../visor-3d.js"></script>
   <script>
     // ---------- Datos: editar aquí ----------
-    // archivo: ruta del audio en recursos/ (por ejemplo "../recursos/audio/grabacion-01.mp3"); vacío = aún no hay audio
+    // grupo: 'composiciones' o 'campo' (la lista donde aparece)
+    // archivo: ruta del audio en recursos/ o enlace a un MP3 (por ejemplo de archive.org); vacío = aún no hay audio
     // instrumentos: los nombres deben coincidir con los de data-instrumento de cada modelo 3D
+    // efecto: objeto que aparece solo mientras suena ('puerta' empuja a la grabadora, 'fresadora' golpea una tabla)
+    const IA = 'https://archive.org/download/grabaciones-invierno2026/';   // grabaciones de campo subidas a archive.org
     const GRABACIONES = [
-      { nombre: 'Grabación 1', archivo: '', instrumentos: ['Moog Subharmonicon', 'Zoom H4essential'] },
-      { nombre: 'Grabación 2', archivo: '', instrumentos: ['Zoom H4essential'] },
-      { nombre: 'Grabación 3', archivo: '', instrumentos: ['Moog Subharmonicon', 'Focusrite Scarlett 2i2'] },
+      { grupo: 'composiciones', nombre: 'Invierno 2026', archivo: '../recursos/audio/composicion01.mp3', instrumentos: ['Moog Subharmonicon', 'Focusrite Scarlett 2i2', 'Zoom H4essential'] },
+      { grupo: 'composiciones', nombre: 'Misterio 2026', archivo: '../recursos/audio/composicion02.mp3', instrumentos: ['Moog Subharmonicon', 'Focusrite Scarlett 2i2', 'Roland Mobile Cube', 'PreSonus TubePre V2'] },
+      { grupo: 'campo', nombre: 'Quejumbre', archivo: IA + 'quejumbre-invierno2026.mp3', instrumentos: ['Zoom H4essential'], efecto: 'puerta' },
+      { grupo: 'campo', nombre: 'Madera mecanizada', archivo: IA + 'madera-mecanizada-invierno2026.mp3', instrumentos: ['Zoom H4essential'], efecto: 'fresadora' },
+      { grupo: 'campo', nombre: 'Línea 1', archivo: IA + 'linea1-invierno2026.mp3', instrumentos: ['Zoom H4essential'] },
     ];
 
     // ---------- Comportamiento ----------
     // Cada grabación se ve como un mensaje de voz: botón de play, onda y duración.
     // Sin archivo, la onda es solo decorativa y el botón queda desactivado.
     (function () {
-      const listaG = document.getElementById('lista-grabaciones');
+      const listaG = document.querySelector('.grabaciones-lista');   // las dos listas (composiciones y campo)
+      const listas = { composiciones: document.getElementById('lista-composiciones'), campo: document.getElementById('lista-campo') };
       const listaI = document.getElementById('instrumentos-3d');
       const BARRAS = 42;
       const chips = new Map();
@@ -112,6 +141,171 @@
         visor.setAttribute('exposure', si ? LUZ_USADO : LUZ_NORMAL);
         if (si) visor.autoRotate = true;   // aunque estuviera pausado con un clic
       };
+      // Efectos: objetos que no son instrumentos y se agregan como elementos solo mientras suena una grabación
+      // (se quitan al pausar o terminar). Cada uno se ubica en el espacio de los instrumentos.
+      const MV = (src, extra) => '<model-viewer src="' + src + '" alt="" interaction-prompt="none" environment-image="../recursos/luz-estudio-caja.png" ' +
+        'tone-mapping="commerce" shadow-intensity="0.4" ' + extra + '></model-viewer>';
+      const grabadora = chips.get('Zoom H4essential');
+      const EFECTOS = {
+        // Quejumbre: una puerta se cierra de golpe cada 3 s y empuja a la grabadora. El giro viene en el .glb y el
+        // empujón es una animación CSS de la misma duración; arrancan juntas.
+        puerta: {
+          // cámara fija, lejos y centrada en el giro completo (cerrada y abierta hacia adelante), para que nunca se corte
+          html: MV('../recursos/puerta.glb', 'camera-orbit="0deg 76deg 5.4m" camera-target="0.42m 1m 0.35m" field-of-view="30deg" exposure="1.4"'),
+          ubicar: (el) => {   // recuadro ancho; cerrada, su borde libre (al 66 % del recuadro) entra hasta la mitad de la grabadora
+            const alto = grabadora.offsetHeight * 1.15, ancho = alto * 0.9;   // offsets relativos a #instrumentos-3d
+            Object.assign(el.style, { height: alto + 'px', width: ancho + 'px', top: (grabadora.offsetTop - alto * 0.08) + 'px',
+              left: (grabadora.offsetLeft + grabadora.offsetWidth * 0.45 - ancho * 0.66) + 'px' });
+          },
+          empezar: (el) => {
+            const visor = el.querySelector('model-viewer'); visor.currentTime = 0; visor.play();
+            grabadora.style.setProperty('--lejos', 1);
+            grabadora.classList.remove('empujada'); void grabadora.offsetWidth; grabadora.classList.add('empujada');
+            // de repente (1 de cada 3 portazos, al azar) la empuja bastante más lejos; se decide al terminar cada ciclo,
+            // cuando la grabadora está de vuelta en su lugar, para que el cambio no se note a saltos
+            el._sorteo = () => grabadora.style.setProperty('--lejos', Math.random() < 0.33 ? 2.6 : 1);
+            grabadora.querySelector('model-viewer').addEventListener('animationiteration', el._sorteo);
+            const korg = chips.get('littleBits Korg Synth Kit'); if (korg) korg.classList.add('apartado');   // le hace espacio a la puerta
+          },
+          terminar: (el) => {
+            grabadora.classList.remove('empujada'); grabadora.style.removeProperty('--lejos');
+            if (el && el._sorteo) grabadora.querySelector('model-viewer').removeEventListener('animationiteration', el._sorteo);
+            const korg = chips.get('littleBits Korg Synth Kit'); if (korg) korg.classList.remove('apartado');
+          },
+        },
+        // Madera mecanizada: la fresadora es un elemento más. Vaga por el espacio de los instrumentos y de repente
+        // se lanza sobre la tabla y la golpea. Al chocar empuja un poco a los otros elementos (aunque estén atenuados),
+        // que después vuelven solos a su lugar.
+        fresadora: {
+          html: '<div class="efecto-tabla"><div class="cuerpo">' + MV('../recursos/tabla.glb', 'camera-orbit="20deg 62deg auto" exposure="1.6" auto-rotate auto-rotate-delay="0" rotation-per-second="10deg"') + '</div></div>' +
+                '<div class="efecto-fresadora"><div class="cuerpo">' + MV('../recursos/fresadora.glb', 'camera-orbit="0deg 75deg auto" exposure="1.6" auto-rotate auto-rotate-delay="0" rotation-per-second="18deg"') + '</div></div>',
+          ubicar: (el) => { el.style.inset = '0'; },   // ocupa todo el espacio de los instrumentos
+          empezar: (el) => { el._parar = moverFresadora(el); },
+          terminar: (el) => { if (el && el._parar) el._parar(); },
+        },
+      };
+      // Movimiento de la fresadora: vaga hacia puntos al azar; cada 2,5 a 5 s va sobre la tabla y la golpea.
+      // Choques: cada elemento es un círculo; si la fresadora se le encima, lo corre (propiedad CSS translate,
+      // que no interfiere con otras animaciones) y el elemento vuelve de a poco a su lugar.
+      const moverFresadora = (el) => {
+        const W = listaI.clientWidth, H = listaI.clientHeight, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const fres = el.querySelector('.efecto-fresadora'), tabla = el.querySelector('.efecto-tabla');
+        // la fresadora y la tabla son más grandes que la grabadora
+        const gh = grabadora.offsetHeight || 200;
+        const rh = Math.min(gh * 1.0, H * 0.52), rw = rh / 1.05, bw = Math.min(gh * 1.9, W * 0.5), bh = bw * 0.6;
+        Object.assign(fres.style, { width: rw + 'px', height: rh + 'px' });
+        Object.assign(tabla.style, { width: bw + 'px', height: bh + 'px' });
+        // la tabla también se mueve: se desliza despacio hacia puntos al azar y empuja a las piezas por donde pasa
+        const tablaC = { x: W / 2, y: H * 0.58 }; let tablaMeta = { ...tablaC };
+        // elementos que se pueden empujar: los instrumentos y la tabla
+        const cuerpos = [...chips.values()].map((n) => ({ n, dx: 0, dy: 0 }));   // piezas que se pueden empujar
+        const centro = (c) => ({ x: c.n.offsetLeft + c.n.offsetWidth / 2 + c.dx, y: c.n.offsetTop + c.n.offsetHeight * 0.45 + c.dy, r: Math.min(c.n.offsetWidth, c.n.offsetHeight) * 0.42 });   // cada pieza es sólida, aunque esté atenuada
+        const nuevaMetaTabla = () => {   // prefiere lugares donde tape menos a las piezas
+          let mejor = null, holgura = -Infinity;
+          for (let i = 0; i < 14; i++) {
+            const p = { x: bw * 0.4 + Math.random() * (W - bw * 0.8), y: bh * 0.4 + Math.random() * (H - bh * 0.8) };
+            const h = Math.min(...cuerpos.map((c) => { const k = centro(c); return Math.hypot(k.x - p.x, k.y - p.y) - k.r - bw * 0.36; }));
+            if (h > holgura) { holgura = h; mejor = p; }
+          }
+          return mejor;
+        };
+        tablaMeta = nuevaMetaTabla();
+        let x = Math.random() * (W - rw), y = Math.random() * (H - rh) * 0.5, vx = 0, vy = 0;
+        let modo = 'vagar', meta = null, proximoAtaque = performance.now() + 2500 + Math.random() * 2500, antes = performance.now(), raf = 0;
+        // nueva meta al azar, pero que no caiga encima de una pieza (prueba varios puntos y se queda con el más despejado)
+        const nuevaMeta = () => {
+          let mejor = null, holgura = -Infinity;
+          for (let i = 0; i < 14; i++) {
+            const p = { x: Math.random() * (W - rw), y: Math.random() * (H - rh) }, cx = p.x + rw / 2, cy = p.y + rh * 0.55;
+            const h = Math.min(...cuerpos.map((c) => { const k = centro(c); return Math.hypot(k.x - cx, k.y - cy) - k.r - rw * 0.44; }));
+            if (h > holgura) { holgura = h; mejor = p; }
+            if (h > 20) break;
+          }
+          return mejor;
+        };
+        let inclinacion = 0;
+        const sobreTabla = () => ({ x: tablaC.x - rw / 2, y: tablaC.y - rh * 0.85 });
+        meta = quieto ? sobreTabla() : nuevaMeta();
+        const visorFres = fres.querySelector('model-viewer');
+        const golpear = () => {
+          modo = 'golpe'; vx = 0; vy = 0;   // llega, se detiene y golpea derecho (sin inercia ni giro)
+          fres.firstElementChild.classList.remove('golpe'); void fres.offsetWidth; fres.firstElementChild.classList.add('golpe');
+          setTimeout(() => {   // impacto: la tabla se sacude y los elementos cercanos se corren
+            tabla.firstElementChild.classList.remove('golpeada'); void tabla.offsetWidth; tabla.firstElementChild.classList.add('golpeada');
+            cuerpos.forEach((c) => { const k = centro(c), ddx = k.x - tablaC.x, ddy = k.y - tablaC.y, d = Math.hypot(ddx, ddy) || 1;
+              if (d < 260) { const f = 14 * (1 - d / 260); c.dx += ddx / d * f; c.dy += ddy / d * f; } });
+          }, 230);
+          setTimeout(() => { modo = 'vagar'; visorFres.autoRotate = true; meta = quieto ? sobreTabla() : nuevaMeta(); proximoAtaque = performance.now() + 2500 + Math.random() * 2500; }, 650);
+        };
+        const paso = (ahora) => {
+          const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
+          // la tabla avanza despacio hacia su meta (se detiene mientras la golpean)
+          if (modo !== 'golpe' && !quieto) {
+            const tx = tablaMeta.x - tablaC.x, ty = tablaMeta.y - tablaC.y, td = Math.hypot(tx, ty);
+            if (td < 6) tablaMeta = nuevaMetaTabla(); else { tablaC.x += tx / td * 45 * dt; tablaC.y += ty / td * 45 * dt; }
+          }
+          tabla.style.transform = `translate(${tablaC.x - bw / 2}px, ${tablaC.y - bh / 2}px)`;
+          const tablaCuerpo = { x: tablaC.x, y: tablaC.y, r: bw * 0.36 };
+          cuerpos.forEach((c) => {   // la tabla empuja a las piezas por donde pasa
+            const k = centro(c), ddx = k.x - tablaCuerpo.x, ddy = k.y - tablaCuerpo.y, d = Math.hypot(ddx, ddy) || 1, solapa = tablaCuerpo.r + k.r - d;
+            if (solapa > 0) { c.dx += ddx / d * solapa * 0.12; c.dy += ddy / d * solapa * 0.12; }
+          });
+          if (modo !== 'golpe') {
+            if (modo === 'vagar' && ahora > proximoAtaque) { modo = 'atacar'; meta = sobreTabla(); visorFres.autoRotate = false; }   // deja de girar sobre su eje para atacar
+            if (modo === 'atacar') meta = sobreTabla();   // la persigue, porque la tabla se mueve
+            const ex = meta.x - x, ey = meta.y - y, d = Math.hypot(ex, ey);
+            const vmax = modo === 'atacar' ? 260 : 110;
+            if (d < 8) { if (modo === 'atacar') golpear(); else meta = quieto ? sobreTabla() : nuevaMeta(); }
+            else { vx += (ex / d * vmax - vx) * Math.min(1, dt * 3); vy += (ey / d * vmax - vy) * Math.min(1, dt * 3); }
+            if (!quieto) { x += vx * dt; y += vy * dt; }
+          }
+          x = Math.max(0, Math.min(W - rw, x)); y = Math.max(-rh * 0.2, Math.min(H - rh, y));
+          // la fresadora se inclina apenas con la velocidad, de forma suave (sin voltearse)
+          const objetivo = modo === 'vagar' ? Math.max(-5, Math.min(5, vx / 40)) : 0;   // al atacar y golpear se endereza
+          inclinacion += (objetivo - inclinacion) * Math.min(1, dt * 4);
+          fres.style.transform = `translate(${x}px, ${y}px) rotate(${inclinacion.toFixed(2)}deg)`;
+          // choques con los demás elementos
+          const f = { x: x + rw / 2, y: y + rh * 0.55, r: rw * 0.44 };
+          cuerpos.forEach((c) => {
+            const k = centro(c), ddx = k.x - f.x, ddy = k.y - f.y, d = Math.hypot(ddx, ddy) || 1, solapa = f.r + k.r - d;
+            if (solapa > 0) {
+              // la fresadora pasa por encima de las piezas; solo les da un leve empujón al pasar (para que no se muevan mucho)
+              const fuerza = 0.03;
+              c.dx += ddx / d * solapa * fuerza; c.dy += ddy / d * solapa * fuerza;
+            }
+            c.dx *= 0.985; c.dy *= 0.985;   // vuelve despacio a su lugar
+            const lim = 30;   // las piezas apenas se corren
+            c.dx = Math.max(-lim, Math.min(lim, c.dx)); c.dy = Math.max(-lim, Math.min(lim, c.dy));
+            c.n.style.setProperty('--empuje', `${c.dx.toFixed(1)}px ${c.dy.toFixed(1)}px`);   // se aplica a sus hijos (ver CSS de capas)
+          });
+          raf = requestAnimationFrame(paso);
+        };
+        raf = requestAnimationFrame(paso);
+        return () => {   // al parar: los elementos vuelven suavemente a su lugar
+          cancelAnimationFrame(raf);
+          cuerpos.forEach((c) => { c.n.classList.add('volviendo');
+            c.n.style.removeProperty('--empuje'); setTimeout(() => c.n.classList.remove('volviendo'), 650); });
+        };
+      };
+      let efecto = null;   // { nombre, el } del efecto que está en pantalla
+      const agregarEfecto = (nombre) => {
+        if (efecto && efecto.nombre === nombre) return;
+        quitarEfecto();
+        const def = EFECTOS[nombre], el = document.createElement('div');
+        el.className = 'efecto-3d efecto-' + nombre; el.setAttribute('aria-hidden', 'true'); el.innerHTML = def.html;
+        listaI.appendChild(el); def.ubicar(el); efecto = { nombre, el };
+        const visores = [...el.querySelectorAll('model-viewer')]; let cargados = 0;
+        visores.forEach((v) => v.addEventListener('load', () => {   // aparece cuando sus modelos están listos
+          if (++cargados < visores.length || !efecto || efecto.el !== el) return;
+          el.classList.add('visible'); def.empezar(el);
+        }, { once: true }));
+      };
+      const quitarEfecto = () => {
+        if (!efecto) return;
+        const { nombre, el } = efecto; efecto = null; EFECTOS[nombre].terminar(el);
+        el.classList.remove('visible'); setTimeout(() => el.remove(), 400);   // se desvanece y se quita
+      };
+      window.addEventListener('resize', () => { if (efecto) EFECTOS[efecto.nombre].ubicar(efecto.el); });
       const marcar = (item) => {
         listaG.querySelectorAll('.nota-voz').forEach((n) => n.classList.toggle('activa', n === item.el));
         actual = item; listaI.classList.add('filtrando');
@@ -124,7 +318,7 @@
         li.innerHTML = '<div class="nota-voz"><button type="button" class="nota-play" aria-label="Reproducir"></button>' +
           '<div class="nota-cuerpo"><span class="nota-nombre"></span><div class="nota-onda"></div></div><span class="nota-tiempo">0:00</span></div>';
         const el = li.querySelector('.nota-voz'), play = li.querySelector('.nota-play'), onda = li.querySelector('.nota-onda'), t = li.querySelector('.nota-tiempo');
-        li.querySelector('.nota-nombre').textContent = String(i + 1).padStart(2, '0') + '  ' + g.nombre;
+        li.querySelector('.nota-nombre').textContent = g.nombre;
         const dibujar = (vals) => { onda.innerHTML = ''; vals.forEach((v) => { const b = document.createElement('span'); b.style.height = Math.round(v * 100) + '%'; onda.appendChild(b); }); };
         dibujar(ondaDeNombre(g.nombre));
         const item = { g, el };
@@ -135,9 +329,14 @@
           audio.addEventListener('timeupdate', () => { const f = audio.currentTime / audio.duration;
             onda.querySelectorAll('span').forEach((b, k) => b.classList.toggle('oida', k / BARRAS < f)); t.textContent = tiempo(audio.currentTime); });
           audio.addEventListener('ended', () => { el.classList.remove('sonando'); t.textContent = tiempo(audio.duration); });
-          ondaDeAudio(g.archivo).then(dibujar).catch(() => {});
+          if (g.efecto) {   // el efecto existe solo mientras suena
+            audio.addEventListener('play', () => agregarEfecto(g.efecto));
+            audio.addEventListener('pause', () => { if (efecto && efecto.nombre === g.efecto) quitarEfecto(); });
+          }
+          let ondaLista = false;   // la onda real se calcula la primera vez que se reproduce
           play.addEventListener('click', (e) => { e.stopPropagation();
             if (sonando && sonando !== audio) { sonando.pause(); listaG.querySelectorAll('.nota-voz').forEach((n) => n.classList.remove('sonando')); }
+            if (!ondaLista) { ondaLista = true; ondaDeAudio(g.archivo).then(dibujar).catch(() => {}); }
             if (audio.paused) { audio.play(); el.classList.add('sonando'); sonando = audio; marcar(item); } else { audio.pause(); el.classList.remove('sonando'); } });
           // clic en la onda: salta a ese punto
           onda.addEventListener('click', (e) => { const r = onda.getBoundingClientRect(); if (audio.duration) audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; });
@@ -146,7 +345,7 @@
         }
         // clic en la nota: marca (o desmarca) los instrumentos usados
         el.addEventListener('click', () => { actual === item ? desmarcar() : marcar(item); });
-        listaG.appendChild(li);
+        (listas[g.grupo] || listas.composiciones).appendChild(li);
       });
     })();
   </script>

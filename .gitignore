@@ -1,1 +1,6 @@
 .DS_Store
+
+# audios originales (pesados): en la web se usan los MP3 de recursos/audio/
+*.wav
+*.aif
+*.aiff
