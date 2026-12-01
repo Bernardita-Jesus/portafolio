@@ -9,7 +9,14 @@
 #   python3 herramientas/bote_linea_temporal.py <carpeta hardware de bote> <carpeta stl de popusintes-cajas-paneles> recursos/bote-linea-temporal.glb
 #   python3 herramientas/bote_linea_temporal.py <carpeta hardware de bote> <carpeta stl de popusintes-cajas-paneles> recursos/bote-final.glb final
 #       solo la última revisión, quieta, con los paneles montados (sin animación)
-# TRAMO tiene que coincidir con el del script de proyectos/cajas-y-paneles-popusintesis.html.
+#   python3 herramientas/bote_linea_temporal.py <carpeta hardware de bote> <carpeta stl de popusintes-cajas-paneles> recursos/bote-linea-temporal.glb sin-paneles
+#       solo la caja cambiando de revisión en revisión (con la fuente y el bus desde rev-d), sin paneles; cada revisión
+#       dura TRAMO_SIN_PANELES s (la carpeta de stl no se usa, pero se pasa igual)
+#   opciones: --chufe <placa.glb> --chufebu <placa.glb> usan las placas exportadas desde KiCad (stl_a_glb.py placa, con
+#       su acabado) en vez de las fotos; en final, --modulo <modulo.glb> (una o más veces, de izquierda a derecha) monta
+#       los módulos con placa hechos con stl_a_glb.py panel-kicad en vez de los paneles de la lista
+# La caja es celeste clarito (#95daf9), con el brillo y las capas de impresión del molde de la maceta.
+# TRAMO (o TRAMO_SIN_PANELES) tiene que coincidir con el del script de proyectos/cajas-y-paneles-popusintesis.html.
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stl_a_glb as base
@@ -19,6 +26,7 @@ from stl_a_glb import Glb, leer_stl, malla, centrar, HOLGURA_BOTE
 # y celeste #61c0e2 para los paneles, tomado de la foto de un florero impreso en filamento celeste
 NARANJA = [1.0, 0.238, 0.038, 1.0]
 CELESTE = [0.119, 0.527, 0.760, 1.0]
+CELESTE_CLARO = [0.30, 0.70, 0.95, 1.0]   # #95daf9, la caja de bote: PLA impreso, con el brillo y las capas del molde de maceta
 
 # tiempos dentro de cada revisión (s), desde que aparece su caja
 TRAMO = 10.0                      # duración de cada revisión (tiene que coincidir con el script de la página)
@@ -27,6 +35,7 @@ CADA_BAJADA = 1.8                 # cuánto demora en bajar cada panel (se trasl
 SUBEN_DESDE, SUBEN_HASTA = 5.6, 7.4   # los paneles suben en escalera entre estos tiempos
 CADA_SUBIDA = 1.0
 CRECE_DESDE = 7.4                 # la caja se estira o encoge hacia la revisión siguiente hasta el final del tramo
+TRAMO_SIN_PANELES, CRECE_SIN_PANELES = 5.0, 2.6   # sin paneles: la caja se ve un rato y se estira hacia la siguiente
 ALTO_PANELES = 0.45               # cuánto suben los paneles (m): lo suficiente para salir del cuadro
 P30 = ['secu', 'relo', 'recta', 'rerelo']
 REVISIONES = [('a', P30 + ['envo', 'compa', 'suma']), ('b', P30), ('c', P30 + ['envo', 'compa']),
@@ -56,8 +65,8 @@ def arranca(k):                   # parte despacio y acelera
 PASOS = 16                        # claves por movimiento: más claves, curva más suave
 
 class Linea(Glb):
-    def malla_id(self, nombre, tris, color, desplazar=(0, 0, 0)):
-        nodo = self.pieza(nombre, tris, color, desplazar)
+    def malla_id(self, nombre, tris, color, desplazar=(0, 0, 0), impresa=False):
+        nodo = self.pieza(nombre, tris, color, desplazar, impresa)
         self.g['scenes'][0]['nodes'].remove(nodo)
         self.g['nodes'].pop()     # la malla queda; el nodo lo crea quien la usa
         return len(self.g['meshes']) - 1
@@ -80,11 +89,27 @@ class Linea(Glb):
         a['samplers'].append(dict(input=at, output=av, interpolation='LINEAR'))
         a['channels'].append(dict(sampler=len(a['samplers']) - 1, target=dict(node=nodo, path=camino)))
 
+def opcion(nombre, varias=False):
+    """Saca de sys.argv las opciones --nombre <valor> (todas si varias) y devuelve sus valores."""
+    valores = []
+    while nombre in sys.argv:
+        i = sys.argv.index(nombre)
+        valores.append(sys.argv[i + 1]); del sys.argv[i:i + 2]
+    return valores if varias else (valores[0] if valores else None)
+
 if __name__ == '__main__':
+    modulos = opcion('--modulo', varias=True)       # .glb de módulos con placa (panel-kicad), en vez de los paneles
+    placas_kicad = {'chufe': opcion('--chufe'), 'chufebu': opcion('--chufebu')}   # .glb de KiCad, en vez de las fotos
     hardware, carpeta_stl, salida = sys.argv[1:4]
     final = sys.argv[4:5] == ['final']
+    sin_paneles = sys.argv[4:5] == ['sin-paneles']
     if final:
         REVISIONES = REVISIONES[-1:]
+        if modulos:
+            REVISIONES = [(r, []) for r, _ in REVISIONES]
+    if sin_paneles:
+        REVISIONES = [(r, []) for r, _ in REVISIONES]
+        TRAMO, CRECE_DESDE = TRAMO_SIN_PANELES, CRECE_SIN_PANELES
     g = Linea()
     total = TRAMO * len(REVISIONES)
     e = 0.001                     # para cambios instantáneos
@@ -99,7 +124,7 @@ if __name__ == '__main__':
         cx, cy = centrar(caja)
         ancho, alto = medidas[i]
         siguiente = medidas[(i + 1) % len(REVISIONES)]
-        n_caja = g.nodo('bote-rev-' + r, g.malla_id('bote-rev-' + r, caja, NARANJA, (cx, cy, 0)))
+        n_caja = g.nodo('bote-rev-' + r, g.malla_id('bote-rev-' + r, caja, CELESTE_CLARO, (cx, cy, 0), impresa=True))
         # paneles: una malla por tipo, reutilizada en cada revisión
         hijos, x = [], HOLGURA_BOTE
         for nombre in paneles:
@@ -109,8 +134,21 @@ if __name__ == '__main__':
                 anchos[nombre] = max(p[0] for t in panel for p in t)
             hijos.append(g.nodo(nombre, mallas_panel[nombre], traslacion=list(base.a_gltf((0, 0, 0), (cx + x, cy + HOLGURA_BOTE, alto - 2.4)))))
             x += anchos[nombre]
-        n_paneles = g.nodo('paneles-rev-' + r, hijos=hijos)
-        g.g['scenes'][0]['nodes'] += [n_caja, n_paneles]
+        g.g['scenes'][0]['nodes'].append(n_caja)
+        # módulos con placa (panel, placa de KiCad, tapas y tuercas, en reposo = montados): de pie con el panel al
+        # frente en su .glb; aquí van acostados sobre los rieles, con la placa colgando hacia el piso de la caja
+        if final:
+            for k, ruta in enumerate(modulos):
+                modulo = base.unir_glb(g, ruta, f'modulo-{k + 1}')
+                ancho_mod = max(base.ancho_malla(g, n) for n in range(len(g.g['nodes'])) if g.g['nodes'][n].get('name') == 'panel') * 1000
+                centro = (cx + x + ancho_mod / 2, cy + HOLGURA_BOTE + base.ALTO_3U / 2, alto - 2.4)
+                g.g['nodes'][modulo].update(rotation=[-0.7071068, 0, 0, 0.7071068], translation=list(base.a_gltf(centro)))
+                g.g['scenes'][0]['nodes'].append(modulo)
+                for n in g.g['nodes']:            # el próximo módulo busca su propio panel
+                    if n.get('name') == 'panel': n['name'] = 'panel-puesto'
+                x += ancho_mod
+        if hijos:
+            g.g['scenes'][0]['nodes'].append(g.nodo('paneles-rev-' + r, hijos=hijos))
 
         t0 = i * TRAMO
         ultimo = i == len(REVISIONES) - 1
@@ -151,7 +189,12 @@ if __name__ == '__main__':
                 clave_p(total, ALTO_PANELES, (0, 0, 0))
             g.canal(hijo, 'translation', tiempos, pos)
             g.canal(hijo, 'scale', tiempos, esc)
-    # chufe, su convertidor y chufebu: visibles solo en las revisiones con postes
+    # chufe, su convertidor y chufebu: visibles solo en las revisiones con postes. Con --chufe y --chufebu van las placas
+    # exportadas desde KiCad (centradas con --user-origin, componentes hacia arriba) en vez de las fotos
+    kicad = {}
+    for nombre, ruta in placas_kicad.items():
+        if ruta:
+            kicad[nombre] = base.unir_glb(g, ruta, nombre)
     mallas = {}
     for nombre, (px, py), esquina, poste, foto, canto in PLACAS:
         nodo = g.placa(nombre, py / 1000, px / 1000, 0.0016, foto, acostada=True, canto=canto)
@@ -162,6 +205,12 @@ if __name__ == '__main__':
                    CONVERTIDOR['foto'], acostada=True, canto=[0.02, 0.02, 0.02, 1.0])
     mallas['convertidor'] = g.g['nodes'][nodo]['mesh']
     g.g['scenes'][0]['nodes'].remove(nodo); g.g['nodes'].pop()
+    usadas = set()
+    def copiar_o_usar(nombre):                    # la primera revisión usa la placa unida; las demás, una copia
+        if nombre in usadas:
+            return base.copiar_nodos(g, kicad[nombre])
+        usadas.add(nombre)
+        return kicad[nombre]
     for i, (r, _) in enumerate(REVISIONES):
         if r not in CON_PLACAS:
             continue
@@ -177,7 +226,14 @@ if __name__ == '__main__':
                 conv = (esquina[0] + sum(cx0) / 2, esquina[1] + sum(cy0) / 2, z + 0.8 + CONVERTIDOR['alto'] / 2)
                 piezas.append(('convertidor', conv))
         for nombre, centro in piezas:
-            n = g.nodo(f'{nombre}-rev-{r}', mallas[nombre], traslacion=list(base.a_gltf(centro, (cx, cy, 0))))
+            if nombre in kicad or (nombre == 'convertidor' and 'chufe' in kicad):
+                if nombre == 'convertidor':
+                    continue                      # la placa de KiCad ya trae el convertidor
+                centro = (centro[0], centro[1], centro[2] - 0.8)  # la placa de KiCad parte en su cara de abajo
+                n = copiar_o_usar(nombre)
+                g.g['nodes'][n].update(name=f'{nombre}-rev-{r}', translation=list(base.a_gltf(centro, (cx, cy, 0))))
+            else:
+                n = g.nodo(f'{nombre}-rev-{r}', mallas[nombre], traslacion=list(base.a_gltf(centro, (cx, cy, 0))))
             g.g['scenes'][0]['nodes'].append(n)
             tiempos, esc = [], []
             if i > 0:

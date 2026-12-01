@@ -1239,3 +1239,89 @@ footer p {
 
 /* Línea temporal de bote: el visor no se toca (cámara fija) y el botón de la revisión que se ve queda marcado */
 .bote-3d model-viewer { pointer-events: none; }
+
+/* Estándar Eurorack: captura de la caja con su panel vacío a la izquierda y la explicación al lado */
+.estandar {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.proyecto-detalle .estandar img { width: 100%; height: auto; display: block; aspect-ratio: auto; object-fit: initial; margin: 0; border-radius: 0; }
+
+.estandar ul { margin: 12px 0; padding-left: 20px; }
+
+.estandar li { margin-bottom: 6px; }
+
+@media (max-width: 640px) {
+  .estandar { grid-template-columns: 1fr; gap: 16px; }
+  .proyecto-detalle .estandar img { max-width: 260px; margin: 0 auto; }
+}
+
+/* Paneles uno al lado del otro, cada uno de un color y con su nombre abajo (herramientas/paneles_colores.py).
+   Todos con el mismo alto (3U), así el ancho de cada uno muestra sus hp; en el teléfono pasan a una segunda fila */
+.paneles-colores {
+  --alto-panel: 260px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 24px 14px;
+  margin: 32px 0 16px;
+}
+
+.paneles-colores figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.paneles-colores svg {
+  display: block;
+  height: var(--alto-panel);
+  width: calc(var(--ancho) * var(--alto-panel) / 128.4);
+}
+
+.paneles-colores figcaption {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 10px;
+}
+
+/* En 3D, solo los módulos con placa: de a dos, centrados */
+.modelos-3d.paneles-3d.paneles-pcb {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 760px;
+  margin: 0 auto;
+  gap: 16px;
+}
+
+/* más anchos que los paneles solos, para que se vea la placa cuando entra por el costado */
+.paneles-pcb model-viewer { aspect-ratio: 3 / 4; }
+
+@media (max-width: 640px) {
+  .paneles-colores { --alto-panel: 150px; gap: 16px 10px; }
+  .paneles-colores figcaption { font-size: 11px; }
+  .modelos-3d.paneles-3d.paneles-pcb { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+
+/* bote: la línea temporal a la izquierda, más chica, con sus botones debajo, y el texto al lado */
+.bote-lado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  margin-top: 48px;
+}
+
+.bote-lado .texto-lado { aspect-ratio: auto; }
+
+.bote-lado .modelos-3d.modelo-unico model-viewer { aspect-ratio: 1 / 1; }
+
+@media (max-width: 640px) {
+  .bote-lado { grid-template-columns: 1fr; gap: 16px; }
+  .bote-lado .texto-lado { order: -1; }
+}
