@@ -342,7 +342,7 @@ def piezas_kicad(ruta, centro, referencia, huella=''):
 # golilla y tuerca de cada jack (Thonkiconn, rosca M6): plateadas, calzan en el rebaje de 10 mm del panel
 METAL = [0.80, 0.80, 0.78, 1.0]
 GOLILLA = dict(exterior=8.5, interior=6.2, alto=0.5)
-TUERCA = dict(entre_caras=7.5, interior=6.0, alto=2.0)
+TUERCA = dict(diametro=7.9, interior=6.0, alto=2.0)
 
 def anillo_prisma(radio_exterior, radio_interior, alto, lados=36):
     """Triángulos (mm, eje en +z, base en z = 0) de un anillo: radio_exterior(ángulo) da el borde de afuera (círculo o
@@ -364,10 +364,10 @@ def golilla():
     return anillo_prisma(lambda a: GOLILLA['exterior'] / 2, GOLILLA['interior'] / 2, GOLILLA['alto'])
 
 def tuerca():
-    from math import cos, pi
-    apotema = TUERCA['entre_caras'] / 2
-    hexagono = lambda a: apotema / cos(((a + pi / 6) % (pi / 3)) - pi / 6)               # radio del hexágono en el ángulo a
-    return anillo_prisma(hexagono, TUERCA['interior'] / 2, TUERCA['alto'])
+    """La tuerca del Thonkiconn es redonda, no hexagonal: un anillo con el borde moleteado (estrías finas)."""
+    from math import cos
+    r, hondo, estrias = TUERCA['diametro'] / 2, 0.12, 40
+    return anillo_prisma(lambda a: r - hondo * (1 - cos(estrias * a)) / 2, TUERCA['interior'] / 2, TUERCA['alto'], lados=estrias * 4)
 
 def centrar(tris):
     xs = [p[0] for t in tris for p in t]; ys = [p[1] for t in tris for p in t]

@@ -14,7 +14,9 @@
 #       dura TRAMO_SIN_PANELES s (la carpeta de stl no se usa, pero se pasa igual)
 #   opciones: --chufe <placa.glb> --chufebu <placa.glb> usan las placas exportadas desde KiCad (stl_a_glb.py placa, con
 #       su acabado) en vez de las fotos; en final, --modulo <modulo.glb> (una o más veces, de izquierda a derecha) monta
-#       los módulos con placa hechos con stl_a_glb.py panel-kicad en vez de los paneles de la lista
+#       los módulos con placa hechos con stl_a_glb.py panel-kicad en vez de los paneles de la lista; con módulos,
+#       --panel <nombre> (una o más veces) agrega además paneles de la carpeta de stl a su izquierda, y --perillas hace
+#       que las tapas de las perillas de los módulos giren un poco de un lado a otro (animación en loop de GIRO_PERILLAS s)
 # La caja es celeste clarito (#95daf9), con el brillo y las capas de impresión del molde de la maceta.
 # TRAMO (o TRAMO_SIN_PANELES) tiene que coincidir con el del script de proyectos/cajas-y-paneles-popusintesis.html.
 import os, struct, sys
@@ -63,6 +65,7 @@ def arranca(k):                   # parte despacio y acelera
     return k ** 3
 
 PASOS = 16                        # claves por movimiento: más claves, curva más suave
+GIRO_PERILLAS = 8.0               # s: duración del vaivén de las perillas (--perillas)
 
 class Linea(Glb):
     def malla_id(self, nombre, tris, color, desplazar=(0, 0, 0), impresa=False):
@@ -100,13 +103,16 @@ def opcion(nombre, varias=False):
 if __name__ == '__main__':
     modulos = opcion('--modulo', varias=True)       # .glb de módulos con placa (panel-kicad), en vez de los paneles
     placas_kicad = {'chufe': opcion('--chufe'), 'chufebu': opcion('--chufebu')}   # .glb de KiCad, en vez de las fotos
+    paneles_extra = opcion('--panel', varias=True)  # paneles sin placa, junto a los módulos (solo en final)
+    perillas = '--perillas' in sys.argv
+    if perillas: sys.argv.remove('--perillas')
     hardware, carpeta_stl, salida = sys.argv[1:4]
     final = sys.argv[4:5] == ['final']
     sin_paneles = sys.argv[4:5] == ['sin-paneles']
     if final:
         REVISIONES = REVISIONES[-1:]
         if modulos:
-            REVISIONES = [(r, []) for r, _ in REVISIONES]
+            REVISIONES = [(r, paneles_extra) for r, _ in REVISIONES]
     if sin_paneles:
         REVISIONES = [(r, []) for r, _ in REVISIONES]
         TRAMO, CRECE_DESDE = TRAMO_SIN_PANELES, CRECE_SIN_PANELES
@@ -244,4 +250,25 @@ if __name__ == '__main__':
             g.canal(n, 'scale', tiempos, esc)
     if final:                     # quieta: cada pieza en su posición montada
         g.g.pop('animations', None)
+        if perillas:              # salvo las perillas: cada tapa (y su línea) gira un poco de un lado a otro, desfasadas
+            import math
+            grupos = {}
+            for n, nodo in enumerate(g.g['nodes']):
+                if nodo.get('name') in ('tapa', 'tapa-linea') and 'translation' in nodo:
+                    grupos.setdefault(tuple(round(c, 6) for c in nodo['translation']), []).append(n)
+            for k, nodos in enumerate(grupos.values()):
+                desfase = k * 0.37
+                amplitud = math.radians(28 + 12 * ((k * 7) % 3))
+                tiempos = [GIRO_PERILLAS * j / 48 for j in range(49)]
+                rot = []
+                for t in tiempos:
+                    a = amplitud * math.sin(2 * math.pi * (t / GIRO_PERILLAS + desfase))
+                    rot.append((0, 0, math.sin(a / 2), math.cos(a / 2)))   # eje de la perilla: z del módulo
+                for nodo in nodos:
+                    at = g.accesor(g.vista(struct.pack('<%df' % len(tiempos), *tiempos)), 5126, len(tiempos), 'SCALAR', [0.0], [GIRO_PERILLAS])
+                    planos = [c for q in rot for c in q]
+                    av = g.accesor(g.vista(struct.pack('<%df' % len(planos), *planos)), 5126, len(rot), 'VEC4')
+                    an = g.g.setdefault('animations', [dict(name='perillas', samplers=[], channels=[])])[0]
+                    an['samplers'].append(dict(input=at, output=av, interpolation='LINEAR'))
+                    an['channels'].append(dict(sampler=len(an['samplers']) - 1, target=dict(node=nodo, path='rotation')))
     g.guardar(salida)

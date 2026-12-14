@@ -24,15 +24,27 @@
   </header>
 
   <main class="wrap">
+    <!-- Filtros por categoría: cada tarjeta lista las suyas en data-categorias (filtros.js) -->
+    <div class="filtros" role="group" aria-label="Filtrar proyectos por categoría">
+      <button type="button" class="filtro" data-categoria="todos" aria-pressed="true">Todos</button>
+      <button type="button" class="filtro" data-categoria="fabricacion-digital" aria-pressed="false">Fabricación digital</button>
+      <button type="button" class="filtro" data-categoria="ceramica" aria-pressed="false">Cerámica</button>
+      <button type="button" class="filtro" data-categoria="arboles" aria-pressed="false">Árboles y plantas</button>
+      <button type="button" class="filtro" data-categoria="ilustracion" aria-pressed="false">Ilustración</button>
+      <button type="button" class="filtro" data-categoria="sonido" aria-pressed="false">Sonido</button>
+      <button type="button" class="filtro" data-categoria="web" aria-pressed="false">Web</button>
+      <button type="button" class="filtro" data-categoria="poesia" aria-pressed="false">Poesía</button>
+    </div>
+
     <div class="proyectos-grid">
 
-      <a class="proyecto-card proyecto-card--borde" href="proyectos/web-de-poemas.html">
+      <a class="proyecto-card proyecto-card--borde" data-categorias="web poesia" href="proyectos/web-de-poemas.html">
         <img src="recursos/web-de-poemas-portada-web.webp" alt="Web de poemas: página de inicio del sitio">
         <span class="tag">Poesía · Poesía visual · Web · 2026</span>
         <h3>Web de poemas</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/maquina-percutora-midi.html">
+      <a class="proyecto-card" data-categorias="fabricacion-digital sonido" href="proyectos/maquina-percutora-midi.html">
         <!-- Portada: la caja MIDI en 3D girando (sin controles, para que el clic abra el proyecto) -->
         <model-viewer disable-zoom class="portada-3d" src="recursos/midi-caja.glb" alt="Caja de la máquina percutora MIDI en 3D girando"
                       auto-rotate rotation-per-second="20deg" camera-orbit="-35deg 65deg 0.58m"
@@ -43,46 +55,64 @@
         <h3>Máquina percutora MIDI</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/candela-haustorial.html">
+      <a class="proyecto-card" data-categorias="ceramica arboles" href="proyectos/ladrillos.html">
+        <img src="recursos/ladrillos-01.webp" alt="Ladrillos de cerámica: ladrillo de láminas enrolladas en espiral">
+        <span class="tag">Cerámica · 2026</span>
+        <h3>Ladrillos de cerámica</h3>
+      </a>
+
+      <a class="proyecto-card" data-categorias="ceramica arboles" href="proyectos/candela-haustorial.html">
         <img src="recursos/candela-01.webp" alt="Candela Haustorial">
         <span class="tag">Cerámica · 2025</span>
         <h3>Candela Haustorial</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/parlante-plegado.html">
-        <img src="recursos/parlante-01.webp" alt="Parlante plegado">
+      <a class="proyecto-card" data-categorias="fabricacion-digital sonido" href="proyectos/parlante-plegado.html">
+        <!-- Portada: el parlante en 3D girando (sin controles, para que el clic abra el proyecto). Exposición más alta que
+             las otras portadas: el acero pulido es oscuro y sobre el blanco de la página se veía apagado -->
+        <model-viewer disable-zoom class="portada-3d" src="recursos/parlante-plegado.glb" alt="Parlante plegado en 3D girando"
+                      auto-rotate rotation-per-second="20deg" camera-orbit="-35deg 75deg 0.88m"
+                      field-of-view="18deg" min-field-of-view="10deg" max-camera-orbit="auto auto 1.4m"
+                      shadow-intensity="0.55" shadow-softness="0.6" exposure="3" environment-image="recursos/luz-estudio-caja.png"
+                      tone-mapping="commerce" interaction-prompt="none"></model-viewer>
         <span class="tag">Fabricación digital · 2025</span>
         <h3>Parlante plegado</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/cajas-y-paneles-popusintesis.html">
-        <img src="recursos/popusintes-07.webp" alt="Cajas y paneles Popusíntesis">
+      <a class="proyecto-card" data-categorias="fabricacion-digital sonido" href="proyectos/cajas-y-paneles-popusintesis.html">
+        <!-- Portada: el bote con los módulos en 3D girando (sin controles, para que el clic abra el proyecto); las perillas
+             giran un poco (animación del .glb) -->
+        <model-viewer disable-zoom class="portada-3d" src="recursos/bote-final.glb" alt="Caja Eurorack bote con módulos Popusintes de colores en 3D girando"
+                      auto-rotate autoplay rotation-per-second="20deg" camera-orbit="-35deg 65deg 0.7m"
+                      field-of-view="18deg" min-field-of-view="10deg" max-camera-orbit="auto auto 1.2m"
+                      shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6" environment-image="recursos/luz-estudio.png"
+                      tone-mapping="commerce" interaction-prompt="none"></model-viewer>
         <span class="tag">Diseño paramétrico · 2026</span>
-        <h3>Cajas y paneles Popusíntesis</h3>
+        <h3>Cajas y paneles Popusintes</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/cada-espacio-de-mi-es-un-poema.html">
+      <a class="proyecto-card" data-categorias="web poesia" href="proyectos/cada-espacio-de-mi-es-un-poema.html">
         <img src="recursos/retrato-poema-01.webp" alt="Cada espacio de mí es un poema">
         <span class="tag">Efecto visual · Poesía visual · Web · 2026</span>
         <h3>Cada espacio de mí es un poema</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/grabaciones-de-sonido.html">
+      <a class="proyecto-card" data-categorias="sonido" href="proyectos/grabaciones-de-sonido.html">
         <img src="recursos/sintes-01.webp" alt="Grabaciones de sonido">
         <span class="tag">Sonido · 2026</span>
         <h3>Grabaciones de sonido</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/web-mosaicos.html">
+      <a class="proyecto-card" data-categorias="web" href="proyectos/web-mosaicos.html">
         <img src="recursos/web-mosaicos-portada.webp" alt="Web mosaicos: mosaico de una fotografía de hojas verdes y flores pequeñas">
         <span class="tag">Arte digital · Efecto visual · Web · 2026</span>
         <h3>Web mosaicos</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/maceta.html">
+      <a class="proyecto-card" data-categorias="fabricacion-digital" href="proyectos/maceta.html">
         <!-- Portada: la maceta en 3D girando (sin controles, para que el clic abra el proyecto) -->
         <model-viewer disable-zoom class="portada-3d" src="recursos/maceta-yeso.glb" alt="Maceta rebrote urbano en 3D girando"
-                      auto-rotate rotation-per-second="20deg" camera-orbit="235deg 65deg 0.67m"
+                      auto-rotate rotation-per-second="20deg" camera-orbit="55deg 65deg 0.67m"
                       field-of-view="18deg" min-field-of-view="10deg" camera-target="auto 0.045m auto"
                       shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6" environment-image="recursos/luz-estudio.png"
                       tone-mapping="commerce" interaction-prompt="none"></model-viewer>
@@ -90,7 +120,7 @@
         <h3>Maceta rebrote urbano</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/tacto48.html">
+      <a class="proyecto-card" data-categorias="fabricacion-digital sonido" href="proyectos/tacto48.html">
         <!-- Portada: la caja de Tacto48 en 3D girando (sin controles, para que el clic abra el proyecto) -->
         <model-viewer disable-zoom class="portada-3d" src="recursos/tacto48.glb" alt="Caja de Tacto48 con su conector XLR en 3D girando"
                       auto-rotate rotation-per-second="20deg" camera-orbit="145deg 65deg auto"
@@ -101,20 +131,20 @@
         <h3>Tacto48</h3>
       </a>
 
-      <a class="proyecto-card proyecto-card--borde" href="proyectos/sublimacion-poetica.html">
+      <a class="proyecto-card proyecto-card--borde" data-categorias="web poesia ilustracion arboles" href="proyectos/sublimacion-poetica.html">
         <img src="recursos/sublimacion-poetica-cover.webp" alt="Web Sublimación poética" style="object-fit: contain; background: #f2ece0;">
         <span class="tag">Visualización de datos · Web · 2026</span>
         <h3>Web Sublimación poética</h3>
       </a>
 
-      <a class="proyecto-card" href="proyectos/taller-ilustracion-arboles.html">
+      <a class="proyecto-card" data-categorias="arboles ilustracion" href="proyectos/taller-ilustracion-arboles.html">
         <img src="recursos/taller-arboles-portada.webp" alt="Ilustración de naturaleza: árbol con ramas extendidas, en grafito">
         <span class="tag">Grafito · Ilustración · 2026</span>
         <h3>Ilustración de naturaleza</h3>
       </a>
 
-      <a class="proyecto-card proyecto-card--borde" href="proyectos/telar-de-testimonios.html">
-        <img src="recursos/telar-portada.webp" alt="Telar de testimonios: web con el modo registro y los ovillos por categoría">
+      <a class="proyecto-card proyecto-card--borde" data-categorias="web" href="proyectos/telar-de-testimonios.html">
+        <img src="recursos/telar-portada.webp" alt="Telar de testimonios: web con el modo registro y los abalorios por categoría">
         <span class="tag">Visualización de datos · Web · 2026</span>
         <h3>Telar de testimonios</h3>
       </a>
@@ -122,8 +152,11 @@
     </div>
   </main>
 
-  <!-- Visor de modelos 3D (portada de Maceta rebrote urbano) -->
+  <!-- Visor de modelos 3D (portadas de la caja MIDI, el parlante, bote, la maceta y tacto48) -->
   <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <!-- Las portadas 3D giran todas juntas, con un mismo reloj -->
+  <script src="portadas-3d.js"></script>
+  <script src="filtros.js"></script>
 
   <footer>
     <p>© 2026 Bernardita Jesús</p>

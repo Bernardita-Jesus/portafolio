@@ -32,14 +32,27 @@
 
       <p class="descripcion">Este proyecto es el resultado del ramo de Fabricación Digital Avanzada, en el que desarrollé un parlante utilizando Fusion 360. Exploré el proceso de modelado 3D y el desarrollo de planimetrías para la fabricación digital de piezas en acero plegado.</p>
 
-      <img src="../recursos/parlante-03.webp" alt="Parlante plegado, vista frontal" style="object-position: center 65%;">
+      <!-- Modelo 3D (convertido desde Rhino a .glb): se gira con el mouse o el dedo y se acerca -->
+      <div class="modelos-3d modelo-unico">
+        <model-viewer src="../recursos/parlante-plegado.glb" alt="Modelo 3D del parlante plegado: carcasa de madera curvada y frente de acero inoxidable perforado"
+                      camera-controls disable-pan auto-rotate rotation-per-second="12deg" camera-orbit="-30deg 72deg auto"
+                      shadow-intensity="0.55" shadow-softness="0.6" exposure="2.6" environment-image="../recursos/luz-estudio-caja.png"
+                      tone-mapping="commerce" interaction-prompt="none" touch-action="pan-y"></model-viewer>
+      </div>
+      <p class="creditos ayuda-3d">Arrastra el modelo para girarlo y haz clic para pausarlo o reanudarlo.</p>
+
       <!-- Fotos secundarias: más pequeñas, lado a lado y alineadas a la izquierda -->
       <div class="fotos-chicas">
+        <img src="../recursos/parlante-03.webp" alt="Parlante plegado, vista frontal" style="object-position: center 64%;">
         <img src="../recursos/parlante-01.webp" alt="Parlante plegado, vista en ángulo">
         <img src="../recursos/parlante-05.webp" alt="Parlante plegado, detalle del interruptor y la carcasa de madera">
       </div>
     </div>
   </main>
+
+  <!-- Visor de modelos 3D -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <script src="../visor-3d.js"></script>
 
   <footer>
     <p>© 2026 Bernardita</p>

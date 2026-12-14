@@ -4,3 +4,6 @@
 *.wav
 *.aif
 *.aiff
+
+# fotos originales (pesadas): en la web se usan los webp de recursos/
+originales/
