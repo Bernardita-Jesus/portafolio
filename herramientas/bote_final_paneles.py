@@ -26,6 +26,8 @@ COLORES = dict(rosado=base.CORAL, blanco=[0.85, 0.85, 0.82, 1.0], verde=[0.05, 0
                morado=[0.30, 0.12, 0.55, 1.0], celeste=CELESTE)
 # aspereza del PLA impreso (caja y paneles): Glb.pieza(impresa=True) usa 0.38; aquí un poco más brillante
 ASPEREZA_PLASTICO = 0.33
+# metal de los jacks (golillas, tuercas, cuerpos roscados, bujes): un acero algo más oscuro que base.METAL, metálico
+METAL_JACK = dict(baseColorFactor=[0.62, 0.62, 0.6, 1.0], metallicFactor=1.0, roughnessFactor=0.3)
 ANCHO_MODULO = 0.0254             # m: atenu y suma miden 5 hp
 
 RADIO_JACK, RADIO_PERILLA = 3.1, 3.3   # mm: RADIO_AGUJERO_JACK y RADIO_AGUJERO_PERILLA
@@ -165,9 +167,15 @@ elif __name__ == '__main__':
     # las piezas nuevas se guardan como las de los módulos, con su eje en el +z de la malla (Glb.pieza pasa z arriba a
     # y arriba, así que antes se les gira (x, y, z) -> (x, -z, y)), para que DE_PIE las deje paradas igual que a las tapas
     al_modulo = lambda tris: [[(q[0], -q[2], q[1]) for q in t] for t in tris]
-    cuerpo = g.pieza('cuerpo-jack', al_modulo(base.anillo_prisma(lambda a: 2.9, 1.8, 7.0)), [0.55, 0.56, 0.58, 1.0])
+    cuerpo = g.pieza('cuerpo-jack', al_modulo(base.anillo_prisma(lambda a: 2.9, 1.8, 7.0)), METAL_JACK['baseColorFactor'])
     g.g['scenes'][0]['nodes'].remove(cuerpo); malla['cuerpo-jack'] = nodos[cuerpo]['mesh']
-    g.g['materials'][-1]['pbrMetallicRoughness'].update(metallicFactor=0.6, roughnessFactor=0.35)
+    g.g['materials'][-1]['pbrMetallicRoughness'].update(metallicFactor=1.0, roughnessFactor=0.3)
+    # todo el metal de los jacks con el mismo material (METAL_JACK): golillas, tuercas, el cuerpo roscado de arriba y,
+    # en los jacks de KiCad de atenu y suma, el buje y los terminales (mallas Hole, S, T y TN)
+    for m in g.g['meshes']:
+        if m['name'] in ('Hole', 'S', 'T', 'TN', 'golilla', 'tuerca', 'cuerpo-jack'):
+            for pr in m['primitives']:
+                g.g['materials'][pr['material']]['pbrMetallicRoughness'] = dict(METAL_JACK, baseColorFactor=list(METAL_JACK['baseColorFactor']))
     DE_PIE = [-0.7071068, 0, 0, 0.7071068]   # como los módulos: el +z de las piezas queda hacia arriba
     def pieza_nueva(nombre_malla, tris, color, metal=0.0, aspereza=0.5):
         n = g.pieza(nombre_malla, al_modulo(tris), color)
