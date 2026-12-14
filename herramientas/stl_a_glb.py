@@ -529,20 +529,12 @@ if __name__ == '__main__':
             for x, y in piezas_kicad(sys.argv[6], sys.argv[7], r'J\d+', 'Jack'):
                 piezas += [(m_golilla, x, y, fondo_rebaje, False), (m_tuerca, x, y, fondo_rebaje + GOLILLA['alto'], True)]
             sale = {m_tapa: 18.0, m_linea: 18.0, m_tuerca: 10.0, m_golilla: 10.0}  # mm hacia adelante (golilla y tuerca juntas)
+            # solo atrás y adelante: nada gira (antes la tuerca daba dos vueltas al soltarse y al apretarse)
             for malla_id, x, y, z, gira in piezas:
                 g.g['nodes'].append(dict(name=g.g['meshes'][malla_id]['name'], mesh=malla_id, translation=[x / 1000, y / 1000, z / 1000]))
                 nodo = len(g.g['nodes']) - 1
                 g.g['scenes'][0]['nodes'].append(nodo)
                 ida_y_vuelta(nodo, (x / 1000, y / 1000, z / 1000), (x / 1000, y / 1000, (z + sale[malla_id]) / 1000))
-                if gira:                                                 # la tuerca da dos vueltas al soltarse y al apretarse
-                    rot = [(0, (0, 0, 0, 1)), (SEPARA, (0, 0, 0, 1))]
-                    for t0, t1, a0, a1 in ((SEPARA, SEPARADO, 0, 4 * pi), (JUNTA, TOTAL, 4 * pi, 0)):
-                        for k in range(1, 25):
-                            f = k / 24; f = f * f * (3 - 2 * f)
-                            a = a0 + (a1 - a0) * f
-                            rot.append((t0 + (t1 - t0) * k / 24, (0, 0, sin(a / 2), cos(a / 2))))
-                        if t1 == SEPARADO: rot.append((JUNTA, rot[-1][1]))
-                    canal(nodo, 'rotation', rot)
         g.g['asset'] = dict(version='2.0', generator='portafolio/herramientas/stl_a_glb.py (placa exportada desde KiCad)')
         g.guardar(sys.argv[5])
     elif modo == 'bote':

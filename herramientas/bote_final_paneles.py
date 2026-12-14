@@ -24,6 +24,8 @@ from bote_linea_temporal import CELESTE, GIRO_PERILLAS
 AMARILLO_ATENU, NARANJO_SUMA = [0.98, 0.86, 0.04, 1.0], [1.0, 0.238, 0.038, 1.0]
 COLORES = dict(rosado=base.CORAL, blanco=[0.85, 0.85, 0.82, 1.0], verde=[0.05, 0.45, 0.20, 1.0],
                morado=[0.30, 0.12, 0.55, 1.0], celeste=CELESTE)
+# aspereza del PLA impreso (caja y paneles): Glb.pieza(impresa=True) usa 0.38; aquí un poco más brillante
+ASPEREZA_PLASTICO = 0.33
 ANCHO_MODULO = 0.0254             # m: atenu y suma miden 5 hp
 
 RADIO_JACK, RADIO_PERILLA = 3.1, 3.3   # mm: RADIO_AGUJERO_JACK y RADIO_AGUJERO_PERILLA
@@ -100,6 +102,11 @@ def tuercas_redondas(g):
         nueva = g.g['meshes'].pop()['primitives'][0]
         malla_vieja['primitives'][0].update(attributes=nueva['attributes'], indices=nueva['indices'])
 
+def brillo_plastico(g):
+    """Todo lo que tiene la textura de capas (caja y paneles impresos) queda con ASPEREZA_PLASTICO."""
+    for m in g.g['materials']:
+        if 'normalTexture' in m: m['pbrMetallicRoughness']['roughnessFactor'] = ASPEREZA_PLASTICO
+
 def textura_capas(g):
     """Índice de la textura de capas: la que ya trae el .glb (la de la caja) o una nueva; la deja anotada para que
     Glb.pieza(impresa=True) no la vuelva a agregar."""
@@ -116,12 +123,22 @@ def leer_glb(ruta):
     return g
 
 if __name__ == '__main__' and sys.argv[1] == '--plastico':
-    # solo el plástico impreso en los paneles y las tuercas redondas en un .glb de módulo (recursos/popusintes-atenu.glb, -suma.glb):
+    # solo el plástico impreso (con su brillo) en los paneles y las tuercas redondas en un .glb de módulo (o la caja de
+    # bote-linea-temporal.glb) (recursos/popusintes-atenu.glb, -suma.glb):
     #   python3 herramientas/bote_final_paneles.py --plastico <entrada.glb> <salida.glb>
     g = leer_glb(sys.argv[2])
     for nd in g.g['nodes']:
         if nd.get('name') in ('panel', 'panel-puesto') and 'mesh' in nd: plastico(g, nd['mesh'])
     tuercas_redondas(g)
+    brillo_plastico(g)
+    # el montaje es solo atrás y adelante: sin el giro de las tuercas de los .glb hechos antes
+    for an in g.g.get('animations', []):
+        an['channels'] = [c for c in an['channels']
+                          if not (c['target']['path'] == 'rotation' and g.g['nodes'][c['target']['node']].get('name') == 'tuerca')]
+        usados = sorted({c['sampler'] for c in an['channels']})
+        nuevo = {v: k for k, v in enumerate(usados)}
+        an['samplers'] = [an['samplers'][v] for v in usados]
+        for c in an['channels']: c['sampler'] = nuevo[c['sampler']]
     g.guardar(sys.argv[3])
 elif __name__ == '__main__':
     entrada, carpeta_stl, salida = sys.argv[1:4]
@@ -279,5 +296,6 @@ elif __name__ == '__main__':
         for n in ns:
             anim['channels'].append(dict(sampler=len(anim['samplers']) - 1, target=dict(node=n, path='rotation')))
     g.g['animations'] = [anim]
+    brillo_plastico(g)
     g.guardar(salida)
     print(len(grupos), 'perillas;', 'paneles hasta x =', round(x0, 4))
